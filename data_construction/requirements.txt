@@ -1,0 +1,13 @@
+gradio
+gradio-bbox-annotator
+opencv-python
+ultralytics
+numpy
+pillow
+gradio-client
+# used by the sampling scripts and the OpenAI-based steps
+openai
+tqdm
+scikit-learn
+torch
+torchvision
