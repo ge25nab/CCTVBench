@@ -6,3 +6,5 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+# upstream PLLaVA code, copied in by the user (see envs/README.md)
+inference/models/pllava/
