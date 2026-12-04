@@ -33,7 +33,11 @@ for transparency and reuse. Run everything from the repository root so that the
    ```
 
    `--annotations` accepts the released scene-keyed JSON or a directory of
-   per-video annotation files.
+   per-video annotation files. Object class, colour and motion are lists in the
+   annotations, and the generator writes them into the question text as they
+   are (for example `['truck']`); this is the original behaviour. In the
+   released JSON, `video.video_path` is `<scene_id>/positive.mp4`, the layout
+   `<video-root>/<scene_id>/<video>.mp4`.
 6. **Contrastive validation** (`annotations/contrastive_validator.py`) checks
    generated question pairs with an OpenAI model; `qa_viewer.py` shows them
    next to the video pair.
@@ -43,10 +47,11 @@ variable only; there is no command-line option for it.
 
 ## Detector weights
 
-The detector is RT-DETR-L. The weights are not distributed here: ultralytics
-downloads `rtdetr-l.pt` automatically the first time `-m rtdetr-l.pt` (the
-default) is used. Any other ultralytics detector can be passed with `-m` /
-`--model` / `--detector-weights`.
+Weights are not distributed here; ultralytics downloads them automatically on
+first use. Defaults: the detection/tracking scripts (`yolo_detection_tracking.py`,
+`process_videos.py`) use `rtdetr-l.pt` (RT-DETR-L); the annotation app uses
+`yolo11x.pt` when it runs detection itself (`--detector-weights`). Any other
+ultralytics detector can be passed with `-m` / `--model` / `--detector-weights`.
 
 ## Requirements
 

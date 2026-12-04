@@ -335,7 +335,7 @@ def ensure_list(value):
 def _parse_cli():
     ap = argparse.ArgumentParser(description="Traffic video annotation app")
     ap.add_argument("--base-dir", default="traffic_annotation", help="project directory (videos/, annotations/, detr_results/ ... are created inside)")
-    ap.add_argument("--detector-weights", default="rtdetr-l.pt", help="detector weights passed to yolo_detection_tracking.py (ultralytics downloads rtdetr-l.pt automatically)")
+    ap.add_argument("--detector-weights", default="yolo11x.pt", help="detector weights passed to yolo_detection_tracking.py (ultralytics downloads yolo11x.pt automatically)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=7861)
     ap.add_argument("--share", action="store_true", help="create a public Gradio share link")

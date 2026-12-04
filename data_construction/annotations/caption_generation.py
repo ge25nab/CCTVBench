@@ -493,7 +493,7 @@ Output JSON schema:
 Rules:
 1) Each positive caption → one Yes QA pair. 
 2) Each negative caption → one No QA pair.
-3)The Yes and No questions must be minimally contrastive and mutually exclusive (they cannot both be true or both be false for the same scene). They must share the same sentence structure, differing only in the key term specified by the category.
+3\uff09The Yes and No questions must be minimally contrastive and mutually exclusive (they cannot both be true or both be false for the same scene). They must share the same sentence structure, differing only in the key term specified by the category.
 4) Keep object mentions consistent with caption_pairs (natural disambiguation, no IDs or numbers).
 5) For causal QAs: Focus on the specific unsafe action or failure that caused the event, not the event itself.
 6) Generate natural, grammatically correct questions that sound logical and fluent in English. Avoid awkward phrasing, incomplete sentences, or confusing grammar. Questions should be clear and unambiguous.
