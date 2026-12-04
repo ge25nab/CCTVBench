@@ -26,7 +26,7 @@ reported on stderr.
 
 Usage:
   python -m evaluation.unified_evaluation --questions path/to/questions.jsonl \\
-      --pred-dir path/to/predictions --out results/
+      --pred-dir path/to/predictions --out eval_out
 """
 
 import argparse
@@ -1563,8 +1563,8 @@ def main(argv: Optional[List[str]] = None):
         epilog="""
 Example usage:
   python -m evaluation.unified_evaluation --questions path/to/data/questions.jsonl \\
-      --pred-dir path/to/predictions --out results/
-  python -m evaluation.unified_evaluation --questions Q --pred-dir D --out results/ \\
+      --pred-dir path/to/predictions --out eval_out
+  python -m evaluation.unified_evaluation --questions Q --pred-dir D --out eval_out \\
       --runs Qwen3-VL-2B gpt-5-mini --per-category
         """
     )
@@ -1572,7 +1572,7 @@ Example usage:
                         help='Path to data/questions.jsonl')
     parser.add_argument('--pred-dir', required=True,
                         help='Directory containing <run>.jsonl prediction files')
-    parser.add_argument('--out', default='results',
+    parser.add_argument('--out', default='eval_out',
                         help='Output directory (metrics.csv, metrics.json, '
                              'failure_composition.csv, unified_eval_report.md)')
     parser.add_argument('--runs', nargs='+', default=None,

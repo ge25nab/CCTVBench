@@ -3,6 +3,7 @@ numpy
 matplotlib>=3.8
 tqdm>=4.66
 pillow>=10.3
+huggingface_hub>=0.34    # provides the `hf` command used to download the dataset
 pytest
 
 # Inference (python -m inference.inference) needs a per-model environment, see envs/README.md.

@@ -10,7 +10,7 @@ The dataset contains the predictions of every evaluated model in `predictions/<r
 bash scripts/run_eval.sh path/to/CCTVBench_data --out path/to/eval_out
 ```
 
-Without `--out` the results go to `results/` below the current directory; in the repository root this overwrites `results/failure_composition.csv`. The script calls the evaluator, which you can also run directly:
+Without `--out` the results go to `eval_out/` below the current directory (git-ignored). The script calls the evaluator, which you can also run directly:
 
 ```bash
 python -m evaluation.unified_evaluation \
@@ -24,6 +24,18 @@ Options:
 - `--runs RUN [RUN ...]`: evaluate only these runs (file stems in `--pred-dir`). Default: every `.jsonl` file.
 - `--per-category`: add a per-category breakdown to the report.
 - `--all-pairs`: score every answered question instead of only the complete question pairs.
+
+Run names are the file stems in `predictions/`. The tables use display names:
+
+| Run name | Display name |
+| --- | --- |
+| `InternVL3.5-2B`, `InternVL3.5-8B`, `PLLaVA-7B`, `PLLaVA-13B`, `Qwen3-VL-2B`, `Qwen3-VL-8B`, `VideoLLaMA3-2B`, `VideoLLaMA3-7B` | same as the run name |
+| `VideoChatGPT` | VideoChatGPT-7B |
+| `phi-4-multimodal-14B` | Phi-4-Multi-14B |
+| `gemini-2.5-flash-lite` | Gemini-2.5-flash-lite |
+| `gemini-2.5-flash` | Gemini-2.5-flash |
+| `gpt-5-nano` | GPT-5-nano |
+| `gpt-5-mini` | GPT-5-mini |
 
 The evaluator prints one line per run (Pairs, Invalid, BaAcc, MCCS, QuadAcc, VS, QS, GVRS, SVE) and writes `metrics.csv`, `metrics.json`, `failure_composition.csv` and `unified_eval_report.md` to `--out`.
 

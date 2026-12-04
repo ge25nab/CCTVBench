@@ -40,14 +40,14 @@ The predictions of all evaluated models are part of the dataset. Scoring them ne
 
 ```bash
 pip install -r requirements.txt
-huggingface-cli login
-huggingface-cli download ge25nab/CCTVBench --repo-type dataset --include "data/*" "predictions/*" --local-dir path/to/CCTVBench_data
+hf auth login
+hf download ge25nab/CCTVBench --repo-type dataset --include "data/*" --include "predictions/*" --local-dir path/to/CCTVBench_data
 bash scripts/run_eval.sh path/to/CCTVBench_data --out path/to/eval_out
 ```
 
 ## Results 📊
 
-Each scene has a video pair (v+, v−), and each question pair holds a question q+ that is true on v+ and a mutually exclusive alternative q−. Asking both questions on both videos gives four answers, a quadruple. The expected pattern is Yes for (v+, q+) and No for the other three. QuadAcc counts a question pair as correct only when all four answers are correct. The benchmark has 1,776 question pairs (7,104 yes/no questions) over 305 scenes. See [docs/3_EVAL.md](docs/3_EVAL.md) for the metric definitions.
+Asking both questions of a pair on both videos of a scene gives four answers, a quadruple. The expected pattern is Yes for (v+, q+) and No for the other three. QuadAcc counts a question pair as correct only when all four answers are correct. The benchmark has 1,776 question pairs (7,104 yes/no questions) over 305 scenes. See [docs/3_EVAL.md](docs/3_EVAL.md) for the metric definitions.
 
 ### Main results
 
@@ -108,7 +108,7 @@ Point estimates on the 1,776 question pairs, in percent; the change relative to 
 
 ### Failure composition
 
-Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them.
+Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them. The remaining share is the correctly answered pairs (QuadAcc).
 
 ![](assets/failure_composition.png)
 
@@ -169,7 +169,7 @@ The paper is also on arXiv: [2604.20460](https://arxiv.org/abs/2604.20460).
 
 - `inference/models/video_chatgpt/` is the [Video-ChatGPT](https://github.com/mbzuai-oryx/Video-ChatGPT) code, vendored under its upstream license CC-BY-4.0 ([LICENSE](inference/models/video_chatgpt/LICENSE)).
 - `inference/models/vcd_noise.py`, `vcd_generation.py` and `cd_utils.py` are derived in part from [VCD](https://github.com/DAMO-NLP-SG/VCD) and are under Apache-2.0 ([LICENSE.VCD](inference/models/LICENSE.VCD)).
-- `generation/cosmos_predict2.patch` and `generation/scripts/` modify and drive [Cosmos-Predict2](https://github.com/nvidia-cosmos/cosmos-predict2) (commit 661da47) and are under Apache-2.0, see [generation/NOTICE](generation/NOTICE). Built on NVIDIA Cosmos. The Cosmos model weights are not included.
+- `generation/cosmos_predict2.patch` and `generation/scripts/` modify and drive [Cosmos-Predict2](https://github.com/nvidia-cosmos/cosmos-predict2) (commit 661da47), and `generation/prompts/` is the upstream Cosmos default negative prompt. All three are under Apache-2.0, see [generation/NOTICE](generation/NOTICE). Built on NVIDIA Cosmos. The Cosmos model weights are not included.
 - PLLaVA is not included because its upstream repository has no license file. Clone it from [upstream](https://github.com/magic-research/PLLaVA) as described in [envs/README.md](envs/README.md).
 
 ## License 📜

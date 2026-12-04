@@ -16,6 +16,8 @@ that upstream code base and are distributed under the same Apache License 2.0:
     cropping, and padding of very short conditioning clips to 5 frames).
   - scripts/*.py: scripts written for CCTVBench that drive the upstream
     examples/video2world_lvg.py inference entry point and post-process its output.
+  - prompts/video2world/negative/default.txt: the default negative prompt of
+    cosmos-predict2 661da47, copied unchanged from the upstream prompts/ directory.
 
 Model weights
 -------------

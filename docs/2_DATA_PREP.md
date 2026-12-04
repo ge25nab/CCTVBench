@@ -9,14 +9,14 @@ Evaluating the released predictions only needs the dataset (step 1). Running a m
 
 ## 1. Download the dataset
 
-The dataset is gated. Log in on Hugging Face, accept the terms on the [dataset page](https://huggingface.co/datasets/ge25nab/CCTVBench), then download it:
+The dataset is gated. The `hf` command comes with `huggingface_hub` (in `requirements.txt`). Log in on Hugging Face, accept the terms on the [dataset page](https://huggingface.co/datasets/ge25nab/CCTVBench), then download it:
 
 ```bash
-huggingface-cli login
-huggingface-cli download ge25nab/CCTVBench --repo-type dataset --local-dir path/to/CCTVBench_data
+hf auth login
+hf download ge25nab/CCTVBench --repo-type dataset --local-dir path/to/CCTVBench_data
 ```
 
-For evaluation only, `--include "data/*" "predictions/*"` skips the video segments.
+For evaluation only, `--include "data/*" --include "predictions/*"` skips the video segments.
 
 Layout:
 
