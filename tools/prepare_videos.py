@@ -43,8 +43,10 @@ listed at the end, with the dataset and the expected file; the exit code is then
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from pathlib import Path
@@ -72,6 +74,22 @@ def probe_video(path):
     return int(s["width"]), int(s["height"]), float(Fraction(s["r_frame_rate"]))
 
 
+_PASSTHROUGH = []
+
+
+def passthrough_args():
+    """ffmpeg options that keep every decoded frame (no frame-rate conversion).
+
+    ffmpeg >= 5.1 uses -fps_mode passthrough; older versions (e.g. 4.2) use -vsync 0.
+    """
+    if not _PASSTHROUGH:
+        out = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout
+        m = re.match(r"ffmpeg version n?(\d+)\.(\d+)", out)
+        new = m is not None and (int(m.group(1)), int(m.group(2))) >= (5, 1)
+        _PASSTHROUGH.extend(["-fps_mode", "passthrough"] if new else ["-vsync", "0"])
+    return list(_PASSTHROUGH)
+
+
 def frame_bytes(width, height):
     """Size of one yuv420p frame."""
     return width * height * 3 // 2
@@ -85,7 +103,7 @@ def read_frames(path, size, start=0, count=None):
     """
     w, h = size
     src_w, src_h, _ = probe_video(path)
-    cmd = ["ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:v:0", "-vsync", "0"]
+    cmd = ["ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:v:0", *passthrough_args()]
     if (src_w, src_h) != (w, h):
         cmd += ["-vf", f"scale={w}:{h}"]
     cmd += ["-f", "rawvideo", "-pix_fmt", "yuv420p", "-"]
@@ -146,9 +164,32 @@ class Encoder:
 # Source lookup
 # --------------------------------------------------------------------------
 
-def _unique(hits):
-    hits = sorted({p for p in hits if p.is_file()})
-    return hits[0] if len(hits) == 1 else None, hits
+_INDEX = {}
+_INDEX_LOCK = threading.Lock()
+
+
+def _file_index(root):
+    """All files below `root` as relative path parts, built once per root."""
+    key = str(Path(root).resolve())
+    with _INDEX_LOCK:
+        if key not in _INDEX:
+            _INDEX[key] = [p.relative_to(root).parts for p in Path(root).rglob("*") if p.is_file()]
+        return _INDEX[key]
+
+
+def _matches(index, parent, name):
+    """Files whose trailing parts equal parent + name; name may differ in its video extension."""
+    stem = Path(name).stem
+    exact, other_ext = [], []
+    n = len(parent)
+    for parts in index:
+        if len(parts) < n + 1 or tuple(parts[len(parts) - 1 - n:-1]) != parent:
+            continue
+        if parts[-1] == name:
+            exact.append(parts)
+        elif Path(parts[-1]).stem == stem and Path(parts[-1]).suffix.lower() in VIDEO_EXTS:
+            other_ext.append(parts)
+    return exact, other_ext
 
 
 def find_source(root, source_file):
@@ -156,9 +197,12 @@ def find_source(root, source_file):
 
     Tried in order, accepting a step only when it yields exactly one file:
       1. root/source_file
-      2. **/source_file (the archive was extracted with extra directory levels)
-      3. the same with any video extension (e.g. a converted .mp4)
-      4. shorter trailing parts of source_file (e.g. only the last directory and file name)
+      2. any file below root whose path ends with source_file (extra directory levels)
+      3. the same with shorter leading directories removed, but always keeping the
+         parent directory and the file name (e.g. Crash-1500/000001.mp4, never only
+         000001.mp4, so a clip of another folder such as Normal/ is never taken)
+    At each step a file with the same name but another video extension (e.g. a
+    converted .mp4) is accepted when there is no exact match.
     Returns (path or None, message). The message explains a failure.
     """
     root = Path(root)
@@ -166,26 +210,22 @@ def find_source(root, source_file):
     exact = root / rel
     if exact.is_file():
         return exact, ""
-    ambiguous = []
+    index = _file_index(root)
     parts = rel.parts
-    for k in range(len(parts)):
-        suffix = Path(*parts[k:])
-        found, hits = _unique(root.glob(f"**/{suffix}"))
-        if found:
-            return found, ""
-        if len(hits) > 1:
-            ambiguous = hits
-            break
-        stem = suffix.with_suffix("")
-        found, hits = _unique(p for p in root.glob(f"**/{stem}.*") if p.suffix.lower() in VIDEO_EXTS)
-        if found:
-            return found, ""
-        if len(hits) > 1:
-            ambiguous = hits
-            break
-    if ambiguous:
-        listed = ", ".join(str(p) for p in ambiguous[:3])
-        return None, f"expected {exact}; several candidates found ({listed}), pass a more specific root"
+    name = parts[-1]
+    for k in range(max(1, len(parts) - 1)):
+        parent = tuple(parts[k:-1])
+        hits, other_ext = _matches(index, parent, name)
+        for group in (hits, other_ext):
+            if len(group) == 1:
+                return root.joinpath(*group[0]), ""
+            if len(group) > 1:
+                listed = ", ".join(str(root.joinpath(*g)) for g in group[:3])
+                return None, f"expected {exact}; several candidates found ({listed}), pass a more specific root"
+    similar = [g for g in index if Path(g[-1]).stem == Path(name).stem]
+    if similar:
+        listed = ", ".join(str(root.joinpath(*g)) for g in similar[:3])
+        return None, f"expected {exact}; not found (similar file at {listed})"
     return None, f"expected {exact} (also searched sub-directories)"
 
 
