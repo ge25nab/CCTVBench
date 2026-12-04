@@ -33,15 +33,24 @@ Video-ChatGPT-7B
 microsoft/phi-4-multimodal-instruct
 ```
 
+`Video-ChatGPT-7B/` holds `LLaVA-7B-Lightening-v1-1/` and `video_chatgpt-7B.bin`.
+Its CLIP vision tower is read from `./checkpoints/Video-ChatGPT-7B/clip-vit-large-patch14`
+(relative to the directory you run from, not to `--ckpt-dir`) when that folder
+exists, and is otherwise downloaded as `openai/clip-vit-large-patch14`.
+
 ## Third-party code
 
 * `inference/models/video_chatgpt/` is the Video-ChatGPT code
   (https://github.com/mbzuai-oryx/Video-ChatGPT), vendored under its upstream
-  license CC-BY-4.0 (`inference/models/video_chatgpt/LICENSE`).
+  license CC-BY-4.0 (`inference/models/video_chatgpt/LICENSE`). Modified:
+  `eval/model_utils.py` (local CLIP vision-tower path, see above) and a comment
+  in `demo/gradio_patch.py`.
 * `inference/models/vcd_noise.py`, `vcd_generation.py` and `cd_utils.py` are
   derived in part from VCD (https://github.com/DAMO-NLP-SG/VCD, Apache-2.0);
   those files are under Apache-2.0, see `inference/models/LICENSE.VCD`.
-* PLLaVA: clone https://github.com/magic-research/PLLaVA and copy its
-  `models/`, `tasks/` and `utils/` directories into `inference/models/pllava/`
-  (the upstream repository ships no license file, so the code is not
-  redistributed here). `inference/models/pllava/` is git-ignored.
+* PLLaVA: clone https://github.com/magic-research/PLLaVA at commit `6f49fd2`
+  into `inference/models/pllava/` and apply `inference/models/pllava.patch`
+  (see `docs/1_INSTALL.md`). The upstream repository ships no license file, so
+  the code is not redistributed here; the patch holds only our changes and a
+  few lines of context. Unpatched upstream code differs from the code used for
+  the reported results. `inference/models/pllava/` is git-ignored.

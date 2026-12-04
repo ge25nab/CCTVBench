@@ -77,16 +77,22 @@ def probe_video(path):
 _PASSTHROUGH = []
 
 
-def passthrough_args():
-    """ffmpeg options that keep every decoded frame (no frame-rate conversion).
+def passthrough_for(version_output):
+    """Passthrough options for the output of `ffmpeg -version`.
 
     ffmpeg >= 5.1 uses -fps_mode passthrough; older versions (e.g. 4.2) use -vsync 0.
+    A version that cannot be parsed (e.g. a git build "N-112345-g...") is taken as recent.
     """
+    m = re.match(r"ffmpeg version n?(\d+)\.(\d+)", version_output)
+    new = m is None or (int(m.group(1)), int(m.group(2))) >= (5, 1)
+    return ["-fps_mode", "passthrough"] if new else ["-vsync", "0"]
+
+
+def passthrough_args():
+    """ffmpeg options that keep every decoded frame (no frame-rate conversion)."""
     if not _PASSTHROUGH:
         out = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout
-        m = re.match(r"ffmpeg version n?(\d+)\.(\d+)", out)
-        new = m is not None and (int(m.group(1)), int(m.group(2))) >= (5, 1)
-        _PASSTHROUGH.extend(["-fps_mode", "passthrough"] if new else ["-vsync", "0"])
+        _PASSTHROUGH.extend(passthrough_for(out))
     return list(_PASSTHROUGH)
 
 

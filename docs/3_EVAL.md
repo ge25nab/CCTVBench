@@ -37,13 +37,14 @@ Run names are the file stems in `predictions/`. The tables use display names:
 | `gpt-5-nano` | GPT-5-nano |
 | `gpt-5-mini` | GPT-5-mini |
 
-The evaluator prints one line per run (Pairs, Invalid, BaAcc, MCCS, QuadAcc, VS, QS, GVRS, SVE) and writes `metrics.csv`, `metrics.json`, `failure_composition.csv` and `unified_eval_report.md` to `--out`.
+The evaluator prints one line per run (Pairs, Invalid, BaAcc, MCCS, QuadAcc, VS, QS, GVRS, SVE) and writes `metrics.csv`, `metrics.json`, `failure_composition.csv` and `unified_eval_report.md` to `--out`. `metrics.csv` uses the paper's metrics. The report keeps the older names of the evaluator: Balanced Accuracy = BaAcc, Score_cls = MCCS (as a fraction), Flip Acc (q⁺) = Contr@q+, 1-vs-1 OK (v⁺) = Contr@v+, All-No (v⁻) = Reject@v-, Quad Acc = QuadAcc, and VS, QS and SVE as fractions. Reject@q-, VideoCons, QuestionCons and GVRS are only in `metrics.csv` and `metrics.json`; Hall@q⁺, Hall@q⁻, Omiss@q⁺ and ME-Viol are per-answer error rates that the paper does not report.
 
 How a prediction file is scored:
 
 - A question pair counts only when all four of its predictions are present. Missing pairs are reported on stderr with their number, so a file with missing or extra questions does not silently change the scores. Predictions with a `qa_id` that is not in `questions.jsonl` are ignored and reported.
-- Each answer is mapped to Yes or No. Answers that contain neither word (for example an empty string) are invalid; their number is in the Invalid column.
-- The printed values are point estimates. The main table in the [README](../README.md) holds the published means over 2,000 scene-level bootstrap resamples; they differ from the point estimates by up to about 0.3 points. The sensitivity and contrastive decoding tables are point estimates and match exactly.
+- Each answer is mapped to Yes or No. Answers that contain neither word (for example an empty string) are invalid; their number is in the Invalid column. An invalid answer is not scored, so the question pair that contains it drops out of QuadAcc, and the incomplete video or question pair drops out of the consistency metrics. The evaluator prints a warning with these numbers on stderr. The released predictions contain no invalid answers.
+- `python -m inference.inference` never writes an invalid answer for the open-source models: their output is mapped to Yes or No when it is saved, and an output that contains neither word is saved as No. Only the API models and your own prediction files can contain invalid answers.
+- The printed values are point estimates. The main table in the [README](../README.md) holds the published means over 2,000 scene-level bootstrap resamples. On the released predictions they differ from the point estimates by at most 0.30 points for BaAcc, MCCS and QuadAcc, and by at most 0.61 points for the six consistency columns (Contr@q+ to QuestionCons). The sensitivity and contrastive decoding tables are point estimates and match exactly.
 
 ## 2. Rebuild the tables and figures
 
@@ -95,7 +96,7 @@ The decoding method is part of the model name:
 | `Qwen3-VL-2B-TCD`, `Qwen3-VL-8B-TCD` | TCD | the same video, temporally downsampled | 0.5 |
 | `Qwen3-VL-2B-CTCD`, `Qwen3-VL-8B-CTCD` | C-TCD | the other video of the same scene (v+ for v−, v− for v+) | 0.5 |
 
-A suffix `-cd_alpha_X` sets the contrast strength α, for example `Qwen3-VL-2B-CTCD-cd_alpha_0.75`. The released α sweep uses α ∈ {0.25, 0.5, 0.75, 1.0, 1.25}. C-TCD needs both videos of every scene in `--video-root`.
+A suffix `-cd_alpha_X` sets the contrast strength α, for example `Qwen3-VL-2B-CTCD-cd_alpha_0.75`. The suffix works for the 2B model only. For 8B it is accepted but ignored; set α with `--cd_alpha` for TCD and C-TCD, and with the environment variable `VCD_ALPHA` for VCD. Without a suffix, the same applies to 2B. The released α sweep uses α ∈ {0.25, 0.5, 0.75, 1.0, 1.25} on 2B. C-TCD needs both videos of every scene in `--video-root`.
 
 ```bash
 bash scripts/run_inference.sh Qwen3-VL-2B-CTCD-cd_alpha_0.5 \

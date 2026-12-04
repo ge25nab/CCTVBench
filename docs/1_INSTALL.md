@@ -14,7 +14,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Check the installation with the test suite. Tests that need the dataset are skipped when it is not found; point `CCTVBENCH_HF_DIR` to the downloaded dataset to run them (see [2_DATA_PREP.md](2_DATA_PREP.md)).
+Check the installation with the test suite. Tests that need the dataset are skipped when it is not found; point `CCTVBENCH_HF_DIR` to the downloaded dataset to run them (see [2_DATA_PREP.md](2_DATA_PREP.md)). After a partial download, the tests of the files you did not download are skipped too.
 
 ```bash
 CCTVBENCH_HF_DIR=path/to/CCTVBench_data python -m pytest
@@ -33,13 +33,15 @@ ffprobe -version
 
 The open-source models need a GPU and one environment per model family. [envs/README.md](../envs/README.md) lists the environments, the checkpoint layout and the extra packages; the commented lines of [requirements.txt](../requirements.txt) name the packages per model. Install the `torch` build that matches your CUDA version and the `transformers` version that the model's own instructions ask for.
 
-PLLaVA is not vendored, because its upstream repository has no license file. Copy its code into `inference/models/pllava/` (git-ignored):
+PLLaVA is not vendored, because its upstream repository has no license file. Clone it at commit `6f49fd2` into `inference/models/pllava/` (git-ignored) and apply our patch:
 
 ```bash
-git clone https://github.com/magic-research/PLLaVA.git path/to/PLLaVA
-mkdir -p inference/models/pllava
-cp -r path/to/PLLaVA/models path/to/PLLaVA/tasks path/to/PLLaVA/utils inference/models/pllava/
+git clone https://github.com/magic-research/PLLaVA.git inference/models/pllava
+git -C inference/models/pllava checkout 6f49fd2
+git -C inference/models/pllava apply ../pllava.patch
 ```
+
+The patch (`inference/models/pllava.patch`) changes the imports so that the code loads as the `pllava` package, and contains the changes we used for the reported results: the model is loaded with `load_in_8bit=False` instead of `torch_dtype=torch.bfloat16`, the image features are cast to the dtype of the text embeddings, and the end-of-answer separator is removed only as a suffix (upstream uses `rstrip`, which strips any of its characters). Unpatched upstream code does not import here, and its loading and answer handling differ from the runs we report.
 
 The API models (GPT-5, Gemini) need no GPU:
 

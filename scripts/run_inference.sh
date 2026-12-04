@@ -2,7 +2,7 @@
 # Run one open-source model on the CCTVBench questions.
 # Usage: bash scripts/run_inference.sh MODEL path/to/questions.jsonl path/to/videos path/to/out.jsonl [extra args]
 # Example: bash scripts/run_inference.sh Qwen3-VL-2B-CTCD-cd_alpha_0.5 q.jsonl videos out.jsonl --ckpt-dir path/to/checkpoints
-# MODEL is one of: InternVL3.5-2B InternVL3.5-8B PLLaVA-7B PLLaVA-13B Qwen3-VL-{2B,8B}[-VCD|-TCD|-CTCD][-cd_alpha_X]
+# MODEL is one of: InternVL3.5-2B InternVL3.5-8B PLLaVA-7B PLLaVA-13B Qwen3-VL-{2B,8B}[-VCD|-TCD|-CTCD] Qwen3-VL-2B-{VCD,TCD,CTCD}-cd_alpha_X
 #                  VideoLLaMA3-2B VideoLLaMA3-7B VideoChatGPT phi-4-multimodal-14B
 # Set CCTVBENCH_USE_CONDA=1 to run inside the conda environment of the model family (see envs/README.md).
 set -euo pipefail

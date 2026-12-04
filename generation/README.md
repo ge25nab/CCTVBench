@@ -40,14 +40,15 @@ All paths below are relative to the cosmos-predict2 checkout; adapt them freely.
   `simple_video_completion.py` reads it first from `<annotation_dir>/<video_id>/<video_id>_annotation.json`
   (field `annotation_metadata.annotator_info.view`, directory set with `--annotation_dir`, default
   `contrastive_videos/QAs`), and otherwise from the `view` key of the scene entry in the metadata JSON.
-  The released `annotations/scenes_annotations.json` has a top-level `view` field per scene, so the simplest
+  The keys of the released `annotations/scenes_annotations.json` are the scene ids, which are the `video_id`s
+  used here. It has a top-level `view` field per scene, so the simplest
   setup is to copy it into the `view` key of every entry of `complete_processing_metadata.json`
   (and make sure no per-scene `_annotation.json` file exists that would override it).
 
 ## 3. Run the chain in order
 
-Run from the cosmos-predict2 checkout with `export PYTHONPATH=$(pwd)`. Our upstream commits added an empty
-`examples/__init__.py`; it is not required, since `examples.video2world` also imports as a namespace package.
+Run from the cosmos-predict2 checkout with `export PYTHONPATH=$(pwd)`. `examples.video2world` imports as a
+namespace package, so `examples/` needs no `__init__.py`.
 
 ```bash
 # 1. Generate the counterfactual continuation (chained, auto-regressive segments; multi-GPU via --num_gpus)

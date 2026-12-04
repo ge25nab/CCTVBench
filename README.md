@@ -36,12 +36,12 @@ We also introduce C-TCD, a contrastive decoding method that uses the counterpart
 4. [Data Construction](docs/4_DATA_CONSTRUCTION.md)
 5. [Counterfactual Video Generation](docs/5_COUNTERFACTUAL_GENERATION.md)
 
-The predictions of all evaluated models are part of the dataset. Scoring them needs no GPU and no videos. The dataset is gated: accept its terms on the dataset page first.
+The predictions of all evaluated models are part of the dataset. Scoring them needs no GPU and no videos. The dataset is gated: accept its terms on the dataset page first. The command below skips the generated video segments; leave out `--exclude` to download them too (needed to rebuild the videos, see [docs/2_DATA_PREP.md](docs/2_DATA_PREP.md)).
 
 ```bash
 pip install -r requirements.txt
 hf auth login
-hf download ge25nab/CCTVBench --repo-type dataset --include "data/*" --include "predictions/*" --local-dir path/to/CCTVBench_data
+hf download ge25nab/CCTVBench --repo-type dataset --exclude "generated_segments/*" --local-dir path/to/CCTVBench_data
 bash scripts/run_eval.sh path/to/CCTVBench_data --out path/to/eval_out
 ```
 
@@ -51,7 +51,7 @@ Asking both questions of a pair on both videos of a scene gives four answers, a 
 
 ### Main results
 
-Values are percentages: mean over 2,000 scene-level bootstrap resamples of the 1,776 question pairs. These are the published values; `scripts/run_eval.sh` prints point estimates on the same pairs, which differ from these means by up to about 0.3 points.
+Values are percentages: mean over 2,000 scene-level bootstrap resamples of the 1,776 question pairs. These are the published values; `scripts/run_eval.sh` prints point estimates on the same pairs, which differ from these means by at most 0.30 points for BaAcc, MCCS and QuadAcc and at most 0.61 points for the six consistency columns.
 
 | Model | Contr@q+ | Reject@q- | VideoCons | Contr@v+ | Reject@v- | QuestionCons | BaAcc | MCCS | QuadAcc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -167,10 +167,10 @@ The paper is also on arXiv: [2604.20460](https://arxiv.org/abs/2604.20460).
 
 ## Third-party code 🧩
 
-- `inference/models/video_chatgpt/` is the [Video-ChatGPT](https://github.com/mbzuai-oryx/Video-ChatGPT) code, vendored under its upstream license CC-BY-4.0 ([LICENSE](inference/models/video_chatgpt/LICENSE)).
+- `inference/models/video_chatgpt/` is the [Video-ChatGPT](https://github.com/mbzuai-oryx/Video-ChatGPT) code, vendored under its upstream license CC-BY-4.0 ([LICENSE](inference/models/video_chatgpt/LICENSE)). Modified: `eval/model_utils.py` loads the CLIP vision tower and image processor from a local folder when it exists (see [envs/README.md](envs/README.md#checkpoints)), and a comment in `demo/gradio_patch.py` was changed.
 - `inference/models/vcd_noise.py`, `vcd_generation.py` and `cd_utils.py` are derived in part from [VCD](https://github.com/DAMO-NLP-SG/VCD) and are under Apache-2.0 ([LICENSE.VCD](inference/models/LICENSE.VCD)).
 - `generation/cosmos_predict2.patch` and `generation/scripts/` modify and drive [Cosmos-Predict2](https://github.com/nvidia-cosmos/cosmos-predict2) (commit 661da47), and `generation/prompts/` is the upstream Cosmos default negative prompt. All three are under Apache-2.0, see [generation/NOTICE](generation/NOTICE). Built on NVIDIA Cosmos. The Cosmos model weights are not included.
-- PLLaVA is not included because its upstream repository has no license file. Clone it from [upstream](https://github.com/magic-research/PLLaVA) as described in [envs/README.md](envs/README.md).
+- PLLaVA is not included because its upstream repository has no license file. Clone it from [upstream](https://github.com/magic-research/PLLaVA) at commit 6f49fd2 and apply [inference/models/pllava.patch](inference/models/pllava.patch), as described in [docs/1_INSTALL.md](docs/1_INSTALL.md). The patch holds our changes to the upstream code; unpatched upstream code differs from the code used for the results.
 
 ## License 📜
 

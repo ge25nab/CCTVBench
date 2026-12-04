@@ -16,7 +16,13 @@ hf auth login
 hf download ge25nab/CCTVBench --repo-type dataset --local-dir path/to/CCTVBench_data
 ```
 
-For evaluation only, `--include "data/*" --include "predictions/*"` skips the video segments.
+This downloads everything, including the generated video segments that are needed to rebuild the videos (step 3). For evaluation only, skip the segments:
+
+```bash
+hf download ge25nab/CCTVBench --repo-type dataset --exclude "generated_segments/*" --local-dir path/to/CCTVBench_data
+```
+
+Use a single `--exclude` as above. With `huggingface_hub` 0.34 to 0.36, a repeated `--include` keeps only the last pattern.
 
 Layout:
 

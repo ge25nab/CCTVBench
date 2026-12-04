@@ -282,6 +282,13 @@ def load_samples(questions_path: str, pred_path: str,
             pred_answer=normalize_pred_label(preds[q['qa_id']]),
         ))
 
+    invalid = [s for s in samples if not s.is_valid_pred]
+    if invalid:
+        bad_pairs = {(s.scene_id, s.category, s.question_idx // 2) for s in invalid}
+        print(f"Warning: {len(invalid)} answers in {pred_path} are neither Yes nor No and are not scored: "
+              f"{len(bad_pairs)} question pairs that contain them are dropped from QuadAcc, and the incomplete "
+              f"video and question pairs from the consistency metrics", file=sys.stderr)
+
     info = {
         'n_pairs_total': len(pairs),
         'n_pairs_missing': len(missing),

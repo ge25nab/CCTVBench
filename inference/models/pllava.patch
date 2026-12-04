@@ -1,0 +1,71 @@
+diff --git a/models/pllava/modeling_pllava.py b/models/pllava/modeling_pllava.py
+index 04d64cf..bc8a41d 100644
+--- a/models/pllava/modeling_pllava.py
++++ b/models/pllava/modeling_pllava.py
+@@ -392,3 +392,10 @@
+ 
+-        final_embedding[image_to_overwrite] = image_features.contiguous().reshape(-1, embed_dim).to(target_device)
++        # Ensure image features match the dtype/device of the destination embedding tensor
++        final_embedding[image_to_overwrite] = (
++            image_features
++            .to(dtype=final_embedding.dtype)
++            .contiguous()
++            .reshape(-1, embed_dim)
++            .to(target_device)
++        )
+         final_attention_mask |= image_to_overwrite
+diff --git a/tasks/eval/eval_utils.py b/tasks/eval/eval_utils.py
+index 3aabad1..7277374 100644
+--- a/tasks/eval/eval_utils.py
++++ b/tasks/eval/eval_utils.py
+@@ -24,3 +24,3 @@
+ 
+-from utils.easydict import EasyDict
++from pllava.utils.easydict import EasyDict
+ 
+@@ -390,3 +390,3 @@
+ class ChatPllava:
+-    print_res=True
++    print_res=False
+     do_sample=False
+@@ -417,2 +417,3 @@
+         with torch.no_grad():
++            # print(self.model.device)
+             output_token = self.model.generate(**inputs, media_type='video',
+@@ -431,3 +432,4 @@
+             split_tag = conv.roles[-1]
+-        output_text = output_text.split(split_tag)[-1].rstrip(conv.sep[1])
++        output_text = output_text.split(split_tag)[-1]
++        if conv.sep[1] and output_text.endswith(conv.sep[1]): output_text = output_text[:-len(conv.sep[1])]
+         conv.assistant_response(output_text)
+@@ -477,3 +479,3 @@
+             raise NotImplementedError
+-        print("Input video shape:", len(vid), *vid[0].size)
++        # print("Input video shape:", len(vid), *vid[0].size)
+         img_list.append(vid)
+diff --git a/tasks/eval/model_utils.py b/tasks/eval/model_utils.py
+index f1a700f..d8a3d04 100644
+--- a/tasks/eval/model_utils.py
++++ b/tasks/eval/model_utils.py
+@@ -6,4 +6,4 @@
+ from peft import PeftModel
+-from tasks.eval.eval_utils import Conversation
+-from models.pllava import PllavaProcessor, PllavaForConditionalGeneration, PllavaConfig
++from pllava.tasks.eval.eval_utils import Conversation
++from pllava.models.pllava import PllavaProcessor, PllavaForConditionalGeneration, PllavaConfig
+ from accelerate import init_empty_weights, dispatch_model, infer_auto_device_map,load_checkpoint_in_model
+@@ -52,3 +52,3 @@
+     with torch.no_grad():
+-        model = PllavaForConditionalGeneration.from_pretrained(repo_id, config=config, torch_dtype=torch.bfloat16)
++        model = PllavaForConditionalGeneration.from_pretrained(repo_id, config=config, load_in_8bit=False)  # Disable 8bit to avoid bitsandbytes requirement
+         
+@@ -111,3 +111,2 @@
+         )
+-
+         device_map = infer_auto_device_map(
+@@ -118,3 +117,4 @@
+         )
+-
++        # model.tie_weights()
++        print(device_map)
+         dispatch_model(model, device_map=device_map)
