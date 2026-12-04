@@ -36,10 +36,11 @@ microsoft/phi-4-multimodal-instruct
 ## Third-party code
 
 * `inference/models/video_chatgpt/` is the Video-ChatGPT code
-  (https://github.com/mbzuai-oryx/Video-ChatGPT) with its upstream LICENSE.
+  (https://github.com/mbzuai-oryx/Video-ChatGPT), vendored under its upstream
+  license CC-BY-4.0 (`inference/models/video_chatgpt/LICENSE`).
 * `inference/models/vcd_noise.py`, `vcd_generation.py` and `cd_utils.py` are
   derived in part from VCD (https://github.com/DAMO-NLP-SG/VCD, Apache-2.0);
-  the license is in `inference/models/LICENSE.VCD`.
+  those files are under Apache-2.0, see `inference/models/LICENSE.VCD`.
 * PLLaVA: clone https://github.com/magic-research/PLLaVA and copy its
   `models/`, `tasks/` and `utils/` directories into `inference/models/pllava/`
   (the upstream repository ships no license file, so the code is not

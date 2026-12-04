@@ -50,6 +50,7 @@ CTCD_MODELS = ("Qwen3-VL-2B-CTCD", "Qwen3-VL-8B-CTCD")
 
 
 def _flag_present(flag: str) -> bool:
+    # Reads sys.argv directly (original behaviour).
     # Detect whether user explicitly set a CLI flag (argparse defaults shouldn't change baseline behavior).
     try:
         return flag in sys.argv

@@ -4,9 +4,10 @@
 # MODEL is one of: gpt-5-nano gpt-5-mini gemini-2.5-flash gemini-2.5-flash-lite
 # The key is read from the environment, never from a file: export OPENAI_API_KEY
 # in your shell for gpt-5-*, and GEMINI_API_KEY for gemini-*.
+# DRY_RUN=1 prints the python command instead of running it (keys are still checked).
 set -euo pipefail
 if [ $# -lt 4 ]; then
-    sed -n 2,6p "$0" >&2
+    sed -n 2,7p "$0" >&2
     exit 2
 fi
 MODEL="$1"; QUESTIONS="$2"; VIDEO_ROOT="$3"; OUT="$4"
@@ -23,12 +24,18 @@ esac
 RESOLUTION=448
 MAX_NUM_FRAMES=20
 TARGET_FPS=2
-MAX_TOKENS=9216
+# Per-family value of the original run scripts (override with --max_tokens N)
+case "$MODEL" in
+    gemini-*) MAX_TOKENS=4096 ;;
+    *)        MAX_TOKENS=9216 ;;
+esac
 TEMPERATURE=0.0
 THINKING_BUDGET=8192
 
 cd "$REPO"
-python3 -m inference.inference \
+RUN=(python3)
+[ "${DRY_RUN:-0}" = "1" ] && RUN=(echo python3)
+"${RUN[@]}" -m inference.inference \
     --model "$MODEL" --questions "$QUESTIONS" --video-root "$VIDEO_ROOT" --out "$OUT" \
     --resolution $RESOLUTION --max_num_frames $MAX_NUM_FRAMES --target_fps $TARGET_FPS \
     --max_tokens $MAX_TOKENS --temperature $TEMPERATURE --thinking_budget $THINKING_BUDGET "$@"
