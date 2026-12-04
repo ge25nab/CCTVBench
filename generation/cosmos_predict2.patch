@@ -1,0 +1,175 @@
+diff --git a/cosmos_predict2/pipelines/multiview.py b/cosmos_predict2/pipelines/multiview.py
+index d0c26ca..ccb4b43 100644
+--- a/cosmos_predict2/pipelines/multiview.py
++++ b/cosmos_predict2/pipelines/multiview.py
+@@ -136,18 +136,37 @@ def read_and_process_multiview_video(
+         extracted_frames = extracted_frames.permute(1, 0, 2, 3)  # (V*frames_to_extract, C, H, W)
+         log.info(f"extracted_frames.shape: {extracted_frames.shape}")
+ 
++        # Handle conditional frames: if we have less than 5 frames per view, duplicate the last frame to make 5
++        if frames_to_extract_per_view < 5:
++            log.info(f"Only {frames_to_extract_per_view} frames per view available, duplicating last frame to make 5 conditional frames per view")
++            # Reshape to work with individual views
++            extracted_frames_v_t_c_h_w = rearrange(extracted_frames, "(v t) c h w -> v t c h w", v=n_views)
++            # Get last frame for each view
++            last_frames_per_view = extracted_frames_v_t_c_h_w[:, -1, :, :, :]  # (V, C, H, W)
++            # Create 5 frames per view by duplicating the last frame
++            duplicated_frames_per_view = last_frames_per_view.unsqueeze(1).repeat(1, 5 - frames_to_extract_per_view, 1, 1, 1)  # (V, 5-frames_to_extract_per_view, C, H, W)
++            # Concatenate duplicated frames
++            extended_frames_v_t_c_h_w = torch.cat([extracted_frames_v_t_c_h_w, duplicated_frames_per_view], dim=1)  # (V, 5, C, H, W)
++            # Reshape back to (V*5, C, H, W)
++            extracted_frames = rearrange(extended_frames_v_t_c_h_w, "v t c h w -> (v t) c h w")
++            frames_to_extract_per_view = 5
++
+         # Resize the extracted frames if needed (more efficient than resizing full tensor later)
+         if resize:
+             C, H, W = extracted_frames.shape[1], extracted_frames.shape[2], extracted_frames.shape[3]
+             target_h, target_w = resolution
+ 
+-            # Calculate scaling based on aspect ratio
+-            scaling_ratio = max((target_w / W), (target_h / H))
+-            resizing_shape = (int(math.ceil(scaling_ratio * H)), int(math.ceil(scaling_ratio * W)))  # noqa: RUF046
+-
+-            # Resize and crop the extracted frames
+-            extracted_frames = torchvision.transforms.functional.resize(extracted_frames, resizing_shape)
+-            extracted_frames = torchvision.transforms.functional.center_crop(extracted_frames, resolution)
++            # Letterbox: scale-to-fit (min ratio) then pad
++            scaling_ratio = min((target_w / W), (target_h / H))
++            new_h = max(1, int(math.floor(scaling_ratio * H)))
++            new_w = max(1, int(math.floor(scaling_ratio * W)))
++
++            frames_resized = torchvision.transforms.functional.resize(extracted_frames, (new_h, new_w))
++            pad_top = (target_h - new_h) // 2
++            pad_left = (target_w - new_w) // 2
++            frames_padded = torch.zeros((frames_resized.shape[0], C, target_h, target_w), dtype=frames_resized.dtype, device=frames_resized.device)
++            frames_padded[:, :, pad_top:pad_top + new_h, pad_left:pad_left + new_w] = frames_resized
++            extracted_frames = frames_padded
+ 
+         # Get final dimensions
+         C, H, W = extracted_frames.shape[1], extracted_frames.shape[2], extracted_frames.shape[3]
+diff --git a/cosmos_predict2/pipelines/video2world.py b/cosmos_predict2/pipelines/video2world.py
+index ec9a289..e081846 100644
+--- a/cosmos_predict2/pipelines/video2world.py
++++ b/cosmos_predict2/pipelines/video2world.py
+@@ -59,27 +59,34 @@ NUM_CONDITIONAL_FRAMES_KEY: str = "num_conditional_frames"
+ 
+ def resize_input(video: torch.Tensor, resolution: list[int]) -> torch.Tensor:
+     r"""
+-    Resizes and crops the input video tensor while preserving aspect ratio.
++    Resize the input video tensor while preserving aspect ratio WITHOUT cropping.
+ 
+-    The video is first resized so that the smaller dimension matches the target resolution,
+-    preserving the aspect ratio. Then, it's center-cropped to the target resolution.
++    Strategy: letterbox (scale-to-fit using the smaller ratio, then pad to target size).
+ 
+     Args:
+         video (torch.Tensor): Input video tensor of shape (T, C, H, W).
+         resolution (list[int]): Target resolution [H, W].
+ 
+     Returns:
+-        torch.Tensor: Resized and cropped video tensor of shape (T, C, target_H, target_W).
++        torch.Tensor: Resized and padded video tensor of shape (T, C, target_H, target_W).
+     """
+ 
+     orig_h, orig_w = video.shape[2], video.shape[3]
+     target_h, target_w = resolution
+ 
+-    scaling_ratio = max((target_w / orig_w), (target_h / orig_h))
+-    resizing_shape = (int(math.ceil(scaling_ratio * orig_h)), int(math.ceil(scaling_ratio * orig_w)))  # noqa: RUF046
+-    video_resized = torchvision.transforms.functional.resize(video, resizing_shape)
+-    video_cropped = torchvision.transforms.functional.center_crop(video_resized, resolution)
+-    return video_cropped
++    # Scale to fit entirely within target (no cropping)
++    scaling_ratio = min((target_w / orig_w), (target_h / orig_h))
++    new_h = max(1, int(math.floor(scaling_ratio * orig_h)))
++    new_w = max(1, int(math.floor(scaling_ratio * orig_w)))
++
++    video_resized = torchvision.transforms.functional.resize(video, (new_h, new_w))
++
++    # Letterbox pad to target dimensions (centered)
++    pad_top = (target_h - new_h) // 2
++    pad_left = (target_w - new_w) // 2
++    out = torch.zeros((video.shape[0], video.shape[1], target_h, target_w), dtype=video.dtype, device=video.device)
++    out[:, :, pad_top:pad_top + new_h, pad_left:pad_left + new_w] = video_resized
++    return out
+ 
+ 
+ def read_and_process_image(
+@@ -117,13 +124,17 @@ def read_and_process_image(
+         orig_h, orig_w = img.shape[1], img.shape[2]
+         target_h, target_w = resolution
+ 
+-        # Calculate scaling based on aspect ratio
+-        scaling_ratio = max((target_w / orig_w), (target_h / orig_h))
+-        resizing_shape = (int(math.ceil(scaling_ratio * orig_h)), int(math.ceil(scaling_ratio * orig_w)))  # noqa: RUF046
++        # Letterbox: scale-to-fit (min ratio) then pad to target size
++        scaling_ratio = min((target_w / orig_w), (target_h / orig_h))
++        new_h = max(1, int(math.floor(scaling_ratio * orig_h)))
++        new_w = max(1, int(math.floor(scaling_ratio * orig_w)))
+ 
+-        # Resize and crop the single image
+-        img_resized = torchvision.transforms.functional.resize(img.unsqueeze(0), resizing_shape).squeeze(0)
+-        img = torchvision.transforms.functional.center_crop(img_resized, resolution)
++        img_resized = torchvision.transforms.functional.resize(img.unsqueeze(0), (new_h, new_w)).squeeze(0)
++        pad_top = (target_h - new_h) // 2
++        pad_left = (target_w - new_w) // 2
++        img_padded = torch.zeros((img_resized.shape[0], target_h, target_w), dtype=img_resized.dtype)
++        img_padded[:, pad_top:pad_top + new_h, pad_left:pad_left + new_w] = img_resized
++        img = img_padded
+ 
+     # Get final dimensions
+     C, H, W = img.shape
+@@ -208,6 +219,15 @@ def read_and_process_video(
+     # Convert to (frames_to_extract, C, H, W) for resize
+     extracted_frames = extracted_frames.permute(1, 0, 2, 3)  # (frames_to_extract, C, H, W)
+ 
++    # Handle conditional frames: if we have less than 5 frames, duplicate the last frame to make 5
++    if frames_to_extract < 5:
++        log.info(f"Only {frames_to_extract} frames available, duplicating last frame to make 5 conditional frames")
++        last_frame = extracted_frames[-1]  # (C, H, W)
++        # Create 5 frames by duplicating the last frame
++        duplicated_frames = last_frame.unsqueeze(0).repeat(5 - frames_to_extract, 1, 1, 1)  # (5-frames_to_extract, C, H, W)
++        extracted_frames = torch.cat([extracted_frames, duplicated_frames], dim=0)  # (5, C, H, W)
++        frames_to_extract = 5
++
+     # Get last frame for padding
+     last_frame = extracted_frames[-1]  # (C, H, W)
+ 
+@@ -216,19 +236,24 @@ def read_and_process_video(
+         C, H, W = extracted_frames.shape[1], extracted_frames.shape[2], extracted_frames.shape[3]
+         target_h, target_w = resolution
+ 
+-        # Calculate scaling based on aspect ratio
+-        scaling_ratio = max((target_w / W), (target_h / H))
+-        resizing_shape = (int(math.ceil(scaling_ratio * H)), int(math.ceil(scaling_ratio * W)))  # noqa: RUF046
+-
+-        # Resize and crop the extracted frames
+-        extracted_frames = torchvision.transforms.functional.resize(extracted_frames, resizing_shape)
+-        extracted_frames = torchvision.transforms.functional.center_crop(extracted_frames, resolution)
+-
+-        # Resize and crop the last frame separately (for padding)
+-        last_frame = last_frame.unsqueeze(0)  # Add batch dim for resize
+-        last_frame = torchvision.transforms.functional.resize(last_frame, resizing_shape)
+-        last_frame = torchvision.transforms.functional.center_crop(last_frame, resolution)
+-        last_frame = last_frame.squeeze(0)  # Remove batch dim
++        # Letterbox: scale-to-fit (min ratio) then pad
++        scaling_ratio = min((target_w / W), (target_h / H))
++        new_h = max(1, int(math.floor(scaling_ratio * H)))
++        new_w = max(1, int(math.floor(scaling_ratio * W)))
++
++        frames_resized = torchvision.transforms.functional.resize(extracted_frames, (new_h, new_w))
++        pad_top = (target_h - new_h) // 2
++        pad_left = (target_w - new_w) // 2
++        frames_padded = torch.zeros((frames_resized.shape[0], C, target_h, target_w), dtype=frames_resized.dtype, device=frames_resized.device)
++        frames_padded[:, :, pad_top:pad_top + new_h, pad_left:pad_left + new_w] = frames_resized
++        extracted_frames = frames_padded
++
++        # Last frame resized and padded the same
++        lf = last_frame.unsqueeze(0)
++        lf_resized = torchvision.transforms.functional.resize(lf, (new_h, new_w))
++        lf_padded = torch.zeros((1, C, target_h, target_w), dtype=lf_resized.dtype, device=lf_resized.device)
++        lf_padded[:, :, pad_top:pad_top + new_h, pad_left:pad_left + new_w] = lf_resized
++        last_frame = lf_padded.squeeze(0)
+ 
+     # Get final dimensions
+     C, H, W = extracted_frames.shape[1], extracted_frames.shape[2], extracted_frames.shape[3]

@@ -1,0 +1,26 @@
+Built on NVIDIA Cosmos
+
+The counterfactual videos of CCTVBench were produced with Cosmos-Predict2
+(https://github.com/nvidia-cosmos/cosmos-predict2), commit 661da47, which is
+licensed under the Apache License, Version 2.0. The upstream license text is
+included in this directory as LICENSE.cosmos-predict2.
+
+Modifications
+-------------
+The following files in this directory are modifications of, or additions to,
+that upstream code base and are distributed under the same Apache License 2.0:
+
+  - cosmos_predict2.patch: a patch against cosmos-predict2 661da47 that changes
+    cosmos_predict2/pipelines/video2world.py and
+    cosmos_predict2/pipelines/multiview.py (letterbox resizing instead of center
+    cropping, and padding of very short conditioning clips to 5 frames).
+  - scripts/*.py: scripts written for CCTVBench that drive the upstream
+    examples/video2world_lvg.py inference entry point and post-process its output.
+
+Model weights
+-------------
+The Cosmos model weights (checkpoints) are NOT part of this repository and are not
+redistributed. They are released by NVIDIA under the NVIDIA Open Model License
+(https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license)
+and must be downloaded from NVIDIA, following the upstream documentation.
+Upstream also uses Llama Guard 3 as a content filter, which is subject to its own license.
