@@ -35,9 +35,19 @@ All paths below are relative to the cosmos-predict2 checkout; adapt them freely.
 - `contrastive_videos/complete_processing_metadata.json`: `{"videos": [...]}` with one entry per
   scene holding `video_id`, the original duration/fps/resolution (`original_meta` or
   `processing_info`) and the extracted duration.
-- `contrastive_videos/QAs/<video_id>/contrasive_QAs.json`: the question/answer annotation of each scene.
+- `contrastive_videos/QAs/<video_id>/contrasive_QAs.json`: the question/answer annotation of each scene (used by step 4).
+- Camera view, which selects the continuation prompt (`roadside` or `driving`; anything else falls back to `driving`).
+  `simple_video_completion.py` reads it first from `<annotation_dir>/<video_id>/<video_id>_annotation.json`
+  (field `annotation_metadata.annotator_info.view`, directory set with `--annotation_dir`, default
+  `contrastive_videos/QAs`), and otherwise from the `view` key of the scene entry in the metadata JSON.
+  The released `annotations/scenes_annotations.json` has a top-level `view` field per scene, so the simplest
+  setup is to copy it into the `view` key of every entry of `complete_processing_metadata.json`
+  (and make sure no per-scene `_annotation.json` file exists that would override it).
 
 ## 3. Run the chain in order
+
+Run from the cosmos-predict2 checkout with `export PYTHONPATH=$(pwd)`. Our upstream commits added an empty
+`examples/__init__.py`; it is not required, since `examples.video2world` also imports as a namespace package.
 
 ```bash
 # 1. Generate the counterfactual continuation (chained, auto-regressive segments; multi-GPU via --num_gpus)
@@ -52,27 +62,22 @@ python scripts/concat_parts_to_full.py \
   --origin_full_dir contrastive_videos/videos_processed_origin_full \
   --meta_json contrastive_videos/complete_processing_metadata.json
 
-# 3. Mark the generated videos as negative (*_cosmos_full.mp4 -> *_negative.mp4)
-python scripts/rename_cosmos_full_to_negative.py --video_dir contrastive_videos/videos_cosmos_full
-
-# 4. Align resolution, fps and duration of each positive/negative pair
+# 3. Align resolution, fps and duration of each positive/negative pair
 python scripts/postprocess_video_pairs.py \
   --generated_dir contrastive_videos/videos_cosmos_full \
   --original_dir contrastive_videos/videos_processed_origin_full \
   --output_dir video_full
 
-# 5. Build the QA file for the video pairs (negative videos get the flipped answers)
+# 4. Build the QA file for the video pairs (negative videos get the flipped answers)
 python scripts/generate_qas_for_video_full.py \
   --video_full_dir video_full --source_qa_dir contrastive_videos/QAs \
   --output_qa_file video_full_QAs.json
 
-# 6. Optional: stack positive and negative vertically for a visual check
+# 5. Optional: stack positive and negative vertically for a visual check
 python scripts/merge_videos_side_by_side.py --video_full_dir video_full --output_dir video_contrastive_vertical
 ```
 
-`scripts/move_videos_to_video_full.py --source_dir ... --target_dir ...` moves videos
-between directories when a separate release folder is used. `scripts/postprocess_enforce_duration_fps.py`
-is called by step 1 and does not need to be run by hand.
+`scripts/postprocess_enforce_duration_fps.py` is called by step 1 and does not need to be run by hand.
 
 `prompts/video2world/negative/default.txt` is the generic Cosmos negative prompt. The positive
 (continuation) prompts and the negative prompt used by step 1 are defined in
