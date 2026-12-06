@@ -12,6 +12,8 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica N
 section{margin:2.5rem 0}
 h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;font-size:1.7rem;text-align:center;margin:0 0 1rem}
 h3{font-size:1.15rem;margin:1.75rem 0 .4rem}
+video{display:block;width:100%;height:auto;border-radius:6px}
+.caption{font-size:.92rem;color:#555;text-align:center;margin:.6rem 0 0}
 img{display:block;max-width:100%;height:auto;margin:1rem auto}
 .abstract{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;text-align:justify}
 .note{font-size:.92rem;color:#555}
