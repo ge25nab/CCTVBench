@@ -1,3 +1,4 @@
+# Preprocessing helpers from the InternVL3.5 model card (OpenGVLab, Apache-2.0).
 import os
 import torch
 import numpy as np
