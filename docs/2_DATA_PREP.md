@@ -22,7 +22,7 @@ This downloads everything, including the generated video segments that are neede
 hf download ge25nab/CCTVBench --repo-type dataset --exclude "generated_segments/*" --local-dir path/to/CCTVBench_data
 ```
 
-Use a single `--exclude` as above. With `huggingface_hub` 0.34 to 0.36, a repeated `--include` keeps only the last pattern.
+With `huggingface_hub` 0.34 to 0.36, repeating `--include` or `--exclude` keeps only the last one; give several patterns after a single flag.
 
 Layout:
 
