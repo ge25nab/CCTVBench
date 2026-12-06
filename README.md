@@ -91,7 +91,7 @@ Point estimates on the 1,776 question pairs, in percent. VS: video sensitivity, 
 
 ### Contrastive decoding
 
-Point estimates on the 1,776 question pairs, in percent; the change relative to the base model is in parentheses. VCD uses contrast strength α=1.0; TCD and C-TCD use α=0.5. The α sweep for Qwen3-VL-2B is in `assets/alpha_sweep_qwen3vl2b.png`.
+Point estimates on the 1,776 question pairs, in percent; the change relative to the base model is in parentheses (differences are computed before rounding). VCD uses contrast strength α=1.0; TCD and C-TCD use α=0.5. The α sweep for Qwen3-VL-2B is in `assets/alpha_sweep_qwen3vl2b.png`.
 
 | Model | Method | BaAcc | MCCS | QuadAcc |
 | --- | --- | ---: | ---: | ---: |
