@@ -2,12 +2,12 @@
 """
 Unified Evaluation Script for CCTVBench
 
-Based on comprehensive metric definitions covering:
+Metric definitions:
 A) Basic classification metrics (Accuracy, Precision, Recall, F1, MCC, etc.)
 B) Video pair based metrics (Flip Accuracy, Hallucination on negative, Omission on positive)
 C) Question pair based metrics (Mutual-Exclusivity Violation, 1-vs-1 correctness)
 D) Combined video+question pair metrics (Quadruple Accuracy)
-E) Confidence-based metrics (optional, if confidence scores available)
+E) Confidence-based metrics (not used: the loader does not read confidence scores)
 F) Per-category breakdown of all above metrics
 
 Notation:
