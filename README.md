@@ -106,7 +106,7 @@ Point estimates on the 1,776 question pairs, in percent; the change relative to 
 
 ### Failure composition
 
-Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them. The remaining share is the correctly answered pairs (QuadAcc).
+Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them. The remaining share is the correctly answered pairs (QuadAcc, point estimate).
 
 ![](assets/failure_composition.png)
 
