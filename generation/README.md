@@ -35,7 +35,7 @@ All paths below are relative to the cosmos-predict2 checkout; adapt them freely.
 - `contrastive_videos/complete_processing_metadata.json`: `{"videos": [...]}` with one entry per
   scene holding `video_id`, the original duration/fps/resolution (`original_meta` or
   `processing_info`) and the extracted duration.
-- `contrastive_videos/QAs/<video_id>/contrasive_QAs.json`: the question/answer annotation of each scene (used by step 4).
+- `contrastive_videos/QAs/<video_id>/contrasive_QAs.json` (sic, original file name): the question/answer annotation of each scene (used by step 4).
 - Camera view, which selects the continuation prompt (`roadside` or `driving`; anything else falls back to `driving`).
   `simple_video_completion.py` reads it first from `<annotation_dir>/<video_id>/<video_id>_annotation.json`
   (field `annotation_metadata.annotator_info.view`, directory set with `--annotation_dir`, default
