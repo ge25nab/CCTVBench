@@ -3,25 +3,33 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica N
 .container{max-width:960px;margin:0 auto;padding:0 1.25rem}
 .hero{padding:3rem 0 1rem;text-align:center}
 .title{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;font-size:2rem;line-height:1.25;margin:0 0 1rem}
-.badge{display:inline-block;padding:.3rem 1.2rem;background:#2f5d8a;color:#fff;border-radius:25px;font-weight:600}
+.badge{display:inline-block;padding:.3rem 1.2rem;background:#2f5d8a;color:#fff;border-radius:25px;font-weight:600;text-decoration:none}
 .authors{font-size:1.15rem;margin:1rem 0 .25rem}
+.author{white-space:nowrap}
 .affils{margin:0 0 1rem;color:#555}
 .links{margin:1.25rem 0}
 .button{display:inline-block;margin:.25rem;padding:.45rem 1.4rem;border-radius:25px;background:#363636;color:#fff;text-decoration:none;font-weight:600}
 .button:hover{background:#2f5d8a}
 section{margin:2.5rem 0}
 h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;font-size:1.7rem;text-align:center;margin:0 0 1rem}
-h3{font-size:1.15rem;margin:1.75rem 0 .4rem}
-video{display:block;width:100%;height:auto;border-radius:6px}
+h3{font-size:1.15rem;margin:1.75rem 0 .4rem;text-align:center}
+video{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px}
 .caption{font-size:.92rem;color:#555;text-align:center;margin:.6rem 0 0}
 img{display:block;max-width:100%;height:auto;margin:1rem auto}
-.abstract{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;text-align:justify}
-.note{font-size:.92rem;color:#555}
+.abstract{font-size:1.05rem;text-align:justify}
+.note{font-size:.92rem;color:#555;text-align:center;max-width:46rem;margin-left:auto;margin-right:auto}
 .tablewrap{overflow-x:auto;margin:.75rem 0}
-table{border-collapse:collapse;margin:0 auto;font-size:.8rem;white-space:nowrap}
+table{border-collapse:collapse;margin:0 auto;font-size:.85rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 th,td{padding:.25rem .4rem;border-bottom:1px solid #e3e3e3;text-align:right}
 th:first-child,td:first-child{text-align:left}
 thead th{border-bottom:2px solid #363636}
+.cd .m{text-align:left}
+.cd tr.grp td{border-top:2px solid #bbb}
 .bibtex{background:#f5f5f5;padding:1rem;border-radius:6px;overflow-x:auto;font-size:.82rem;line-height:1.45}
 footer{border-top:1px solid #e3e3e3;margin-top:3rem;padding:1.5rem 0;text-align:center;color:#555;font-size:.9rem}
-@media(max-width:600px){.title{font-size:1.5rem}}
+footer a{color:inherit}
+@media(max-width:600px){
+.title{font-size:1.5rem}
+.abstract{text-align:left}
+table:not(.cd) td:first-child,table:not(.cd) th:first-child{position:sticky;left:0;background:#fff}
+}
