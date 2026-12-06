@@ -110,7 +110,7 @@ Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected
 
 ![](assets/failure_composition.png)
 
-The tables are in [results/](results/) as CSV and Markdown, and the figures in [assets/](assets/). Both are rebuilt with `python -m evaluation.make_tables` and `python -m evaluation.make_figures`, see [docs/3_EVAL.md](docs/3_EVAL.md).
+The tables are in [results/](results/) as CSV and Markdown, and the figures in [assets/](assets/). Both are rebuilt with `python -m evaluation.make_tables` and `python -m evaluation.make_figures` with the arguments in [docs/3_EVAL.md](docs/3_EVAL.md).
 
 ## Citation 📝
 
