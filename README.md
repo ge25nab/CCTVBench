@@ -24,7 +24,7 @@ We also introduce C-TCD, a contrastive decoding method that uses the counterpart
 
 ## News 📢
 
-- **`2026/12/XX`** CCTVBench code and data released.
+- **`2026/12/06`** CCTVBench code and data released.
 - **`2026/04/22`** CCTVBench [paper](https://arxiv.org/abs/2604.20460) is available on arXiv.
 - **`2026/04/04`** CCTVBench paper accepted to Findings of ACL 2026.
 
