@@ -102,9 +102,9 @@ class PhiModel:
         
         # Determine model path
         if model_path is None:
-            # Default: use locals/checkpoints/microsoft/<model_name>
+            # Default: use $CCTVBENCH_CKPT_DIR/microsoft/<model_name> (default checkpoints/)
             import os
-            ckpt_dir = os.environ.get("CKPT_DIR", "locals/checkpoints")
+            ckpt_dir = os.environ.get("CCTVBENCH_CKPT_DIR", "checkpoints")
             model_path = os.path.join(ckpt_dir, "microsoft", self.hf_name)
         
         print(f"[Phi] Loading from: {model_path}")
