@@ -114,7 +114,7 @@ bash scripts/run_api.sh gpt-5-mini \
     path/to/CCTVBench_data/data/questions.jsonl path/to/videos path/to/predictions/gpt-5-mini.jsonl
 ```
 
-The script uses the settings of the reported runs: frames sampled at 2 fps, at most 20 frames, longest side 448 pixels, temperature 0.0, thinking budget 8192, and a response limit of 9216 tokens for GPT-5 and 4096 for Gemini. Extra arguments are passed on to `python -m inference.inference`. `DRY_RUN=1` prints the command instead of running it.
+The script uses the settings of the reported runs: frames sampled at 2 fps, at most 20 frames, longest side 448 pixels; response limit 9216 tokens (GPT-5) / 4096 (Gemini); temperature 0.0 for Gemini. GPT-5 runs at the API's default temperature and reasoning settings (it does not accept temperature 0). `--thinking_budget` is accepted but not sent to either API (kept from the original scripts). Extra arguments are passed on to `python -m inference.inference`. `DRY_RUN=1` prints the command instead of running it.
 
 ## 4. Metrics
 

@@ -610,7 +610,7 @@ def build_parser():
     parser.add_argument("--target_fps", type=float, default=2, help="API models: frame sampling rate")
     parser.add_argument("--max_tokens", type=int, default=9216, help="API models: max response tokens")
     parser.add_argument("--temperature", type=float, default=0.0, help="API models: temperature")
-    parser.add_argument("--thinking_budget", type=int, default=8192, help="API models: thinking budget")
+    parser.add_argument("--thinking_budget", type=int, default=8192, help="API models: accepted but not sent to the API (kept from the original scripts)")
     return parser
 
 
