@@ -1,5 +1,4 @@
 # Select the videos whose source_dataset is 07_1_CarCrashDataset from the video summary JSON, extract frames + ViT features, cluster-sample 400 entries, and keep the other sources unchanged when saving
-# English: Filter items with source_dataset == 07_1_CarCrashDataset from video_summary_full_videos_4-30s.json, extract ViT features, cluster-select 400, and save while keeping other sources unchanged
 
 import argparse
 import os

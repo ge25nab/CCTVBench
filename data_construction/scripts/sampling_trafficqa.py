@@ -1,5 +1,4 @@
 # Select the videos whose source_dataset is 02_3_TrafficQA from the video summary JSON, extract frames + ViT features, cluster-sample 500 entries, and keep the other sources unchanged when saving
-# English: From video_summary_full_videos_4-30s-dad400-ccd400-dada400.json, filter items with source_dataset == 02_3_TrafficQA, extract ViT features, cluster-select 500, keep other sources unchanged
 
 import argparse
 import os

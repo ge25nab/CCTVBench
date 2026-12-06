@@ -11,7 +11,13 @@ for transparency and reuse. Run everything from the repository root so that the
    `sampling_dada2000.py` and `sampling_trafficqa.py` cluster ViT features of the
    candidate videos of one source dataset and keep a diverse subset. Each takes
    `--summary` (video summary JSON) and `--output`; the four scripts are chained
-   (the output of one is the `--summary` of the next). `select_accident_videos.py`
+   (the output of one is the `--summary` of the next). The summary JSON is a list
+   of entries, or an object with an `items` list. An entry is selected by its
+   `source_dataset` (or a `source_datasets` list) with the values
+   `07_1_CarCrashDataset`, `03_7_DAD_Dataset`, `07_3_DADA-2000` and
+   `02_3_TrafficQA`, and the video file is read from `absolute_path`, `path` or
+   `source` (the first that is set). Other entries are written out unchanged.
+   `select_accident_videos.py`
    picks the accident clips of SUTD-TrafficQA from its annotation file.
    `tools/convert_videos_to_mp4.py` normalizes clips to mp4.
 2. **Detection and tracking** (`detection/`): `yolo_detection_tracking.py`

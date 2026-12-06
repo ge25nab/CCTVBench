@@ -1,5 +1,4 @@
-# Sample the videos whose source_dataset is 03_7_DAD_Dataset in the video summary JSON, extract their features, and output the complete entries of the 500 selected videos
-# English: Process only videos whose source_dataset is 03_7_DAD_Dataset in video_summary_full_videos_4-30s.json and save the 500 selected full items
+# Sample the videos whose source_dataset is 03_7_DAD_Dataset in the video summary JSON, extract their features, and output the complete entries of the 400 selected videos
 
 import argparse
 import os
@@ -136,7 +135,7 @@ for video_path in tqdm(dad_videos, desc="Features (cache) DAD"):
     dad_features.append(feat)
 dad_features = np.stack(dad_features)
 
-# 3) Cluster within DAD subset and select up to 200 (as per filename)
+# 3) Cluster within DAD subset and select up to 400
 from sklearn.cluster import KMeans
 
 num_clusters = min(400, len(dad_videos))
