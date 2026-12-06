@@ -6,8 +6,6 @@ Xingcheng Zhou<sup>1</sup>, Hao Guo<sup>1</sup>, Rui Song<sup>2</sup>, Walter Zi
 
 <sup>1</sup>Technical University of Munich, <sup>2</sup>University of California, Los Angeles
 
-![](assets/teaser.jpg)
-
 ## Overview ✨
 
 CCTVBench is a traffic VideoQA benchmark for contrastive consistency: a model must detect a hazard when an accident happens and reject plausible but false claims on a near-identical counterfactual scene.
