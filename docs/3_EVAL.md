@@ -106,7 +106,7 @@ bash scripts/run_inference.sh Qwen3-VL-2B-CTCD-cd_alpha_0.5 \
 
 ### API models
 
-`gpt-5-nano`, `gpt-5-mini`, `gemini-2.5-flash` and `gemini-2.5-flash-lite` run through the OpenAI and Gemini APIs. The keys are read from the environment only: `OPENAI_API_KEY` for `gpt-5-*`, `GEMINI_API_KEY` for `gemini-*`.
+`gpt-5-nano`, `gpt-5-mini`, `gemini-2.5-flash` and `gemini-2.5-flash-lite` run through the OpenAI and Gemini APIs. The keys are read from the environment only: `OPENAI_API_KEY` for `gpt-5-*`, `GEMINI_API_KEY` for `gemini-*`. All questions of a video are sent in one request (prompt in `inference/api_models.py`), and the answers are parsed line by line.
 
 ```bash
 read -rs OPENAI_API_KEY && export OPENAI_API_KEY   # paste the key; it is not echoed or stored
