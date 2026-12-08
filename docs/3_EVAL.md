@@ -46,21 +46,7 @@ How a prediction file is scored:
 - `python -m inference.inference` never writes an invalid answer for the open-source models: their output is mapped to Yes or No when it is saved, and an output that contains neither word is saved as No. Only the API models and your own prediction files can contain invalid answers.
 - The printed values are point estimates. The main table in the [README](../README.md) holds the published means over 2,000 scene-level bootstrap resamples. On the released predictions they differ from the point estimates by at most 0.30 points for BaAcc, MCCS and QuadAcc, and by at most 0.61 points for the six consistency columns (Contr@q+ to QuestionCons). The sensitivity and contrastive decoding tables are point estimates and match exactly.
 
-## 2. Rebuild the tables and figures
-
-```bash
-python -m evaluation.make_tables \
-    --questions path/to/CCTVBench_data/data/questions.jsonl \
-    --pred-dir path/to/CCTVBench_data/predictions --out results
-
-python -m evaluation.make_figures \
-    --questions path/to/CCTVBench_data/data/questions.jsonl \
-    --pred-dir path/to/CCTVBench_data/predictions --out assets --results results
-```
-
-`make_tables` writes `main_table`, `sensitivity`, `contrastive_decoding` (CSV and Markdown) and `failure_composition.csv`. The main table holds the published bootstrap means and is copied, not recomputed. `make_figures` draws `failure_composition.png`, the per-category radar charts (`radar_{mccs,question_cons,quadacc}_{small,medium,proprietary}.png`) and the α sweep `alpha_sweep_qwen3vl2b.png`, and writes `results/alpha_sweep.csv`.
-
-## 3. Run a model
+## 2. Run a model
 
 The inference script reads `questions.jsonl`, finds the videos at `<video-root>/<scene_id>/<video>.mp4` (option `--video-pattern`) and writes one `{"qa_id": ..., "model_answer": ...}` per line. An existing output file is resumed: questions that already have an answer are skipped. Pass the output to the evaluator as `<pred-dir>/<run>.jsonl`.
 
@@ -116,7 +102,7 @@ bash scripts/run_api.sh gpt-5-mini \
 
 The script uses the settings of the reported runs: frames sampled at 2 fps, at most 20 frames, longest side 448 pixels; response limit 9216 tokens (GPT-5) / 4096 (Gemini); temperature 0.0 for Gemini. GPT-5 runs at the API's default temperature and reasoning settings (it does not accept temperature 0). `--thinking_budget` is accepted but not sent to either API (kept from the original scripts). Extra arguments are passed on to `python -m inference.inference`. `DRY_RUN=1` prints the command instead of running it.
 
-## 4. Metrics
+## 3. Metrics
 
 All metrics are in percent. Except for BaAcc and MCCS, they are shares of question pairs.
 

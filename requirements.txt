@@ -1,10 +1,8 @@
-# Evaluation (scripts/run_eval.sh) and figure/table generation run on CPU with these packages.
-numpy
-matplotlib>=3.8
+# Evaluation (scripts/run_eval.sh) uses only the Python standard library.
+# tqdm and pillow are used by the inference script (API models, see envs/README.md).
 tqdm>=4.66
 pillow>=10.3
 huggingface_hub>=0.34    # provides the `hf` command used to download the dataset
-pytest
 
 # Inference (python -m inference.inference) needs a per-model environment, see envs/README.md.
 # The packages below are GPU/model specific and are NOT installed by default.

@@ -91,7 +91,7 @@ Point estimates on the 1,776 question pairs, in percent. VS: video sensitivity, 
 
 ### Contrastive decoding
 
-Point estimates on the 1,776 question pairs, in percent; the change relative to the base model is in parentheses (differences are computed before rounding). VCD uses contrast strength α=1.0; TCD and C-TCD use α=0.5. The α sweep for Qwen3-VL-2B is in `assets/alpha_sweep_qwen3vl2b.png`.
+Point estimates on the 1,776 question pairs, in percent; the change relative to the base model is in parentheses (differences are computed before rounding). VCD uses contrast strength α=1.0; TCD and C-TCD use α=0.5. The predictions of the α sweep for Qwen3-VL-2B (`Qwen3-VL-2B-{VCD,TCD,CTCD}-cd_alpha_*`) are in the dataset.
 
 | Model | Method | BaAcc | MCCS | QuadAcc |
 | --- | --- | ---: | ---: | ---: |
@@ -106,11 +106,9 @@ Point estimates on the 1,776 question pairs, in percent; the change relative to 
 
 ### Failure composition
 
-Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them. The remaining share is the correctly answered pairs (QuadAcc, point estimate).
+Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them. The remaining share is the correctly answered pairs (QuadAcc, point estimate). `scripts/run_eval.sh` writes these shares per run to `failure_composition.csv`.
 
-![](assets/failure_composition.png)
-
-The tables are in [results/](results/) as CSV and Markdown, and the figures in [assets/](assets/). Both are rebuilt with `python -m evaluation.make_tables` and `python -m evaluation.make_figures` with the arguments in [docs/3_EVAL.md](docs/3_EVAL.md).
+To compute the metrics yourself, run `bash scripts/run_eval.sh path/to/CCTVBench_data --out path/to/eval_out` on the released predictions. It prints point estimates and writes them per run to `metrics.csv`; see [docs/3_EVAL.md](docs/3_EVAL.md).
 
 ## Citation 📝
 

@@ -4,7 +4,7 @@ Run every command from the repository root.
 
 ## 1. Evaluation (CPU only)
 
-Scoring prediction files and drawing the tables and figures needs Python 3.9 or newer and a few CPU packages.
+Scoring prediction files needs Python 3.9 or newer and runs on CPU.
 
 ```bash
 git clone https://github.com/ge25nab/CCTVBench.git
@@ -12,12 +12,6 @@ cd CCTVBench
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Check the installation with the test suite. Tests that need the dataset are skipped when it is not found; point `CCTVBENCH_HF_DIR` to the downloaded dataset to run them (see [2_DATA_PREP.md](2_DATA_PREP.md)). After a partial download, the tests of the files you did not download are skipped too. Some tests need the original (non-public) build inputs and are always skipped.
-
-```bash
-CCTVBENCH_HF_DIR=path/to/CCTVBench_data python -m pytest
 ```
 
 ## 2. Video preparation
