@@ -49,7 +49,7 @@ Asking both questions of a pair on both videos of a scene gives four answers, a 
 
 ### Main results
 
-Values are percentages: mean over 2,000 scene-level bootstrap resamples of the 1,776 question pairs. These are the published values; `scripts/run_eval.sh` prints point estimates on the same pairs, which differ from these means by at most 0.30 points for BaAcc, MCCS and QuadAcc and at most 0.61 points for the six consistency columns.
+Values are percentages: the published mean over 2,000 scene-level bootstrap resamples of the 1,776 question pairs. The bootstrap code is not part of this release. `scripts/run_eval.sh` prints point estimates on the same pairs, which differ from these means by at most 0.30 points for BaAcc, MCCS and QuadAcc and at most 0.61 points for the six consistency columns.
 
 | Model | Contr@q+ | Reject@q- | VideoCons | Contr@v+ | Reject@v- | QuestionCons | BaAcc | MCCS | QuadAcc |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -104,9 +104,28 @@ Point estimates on the 1,776 question pairs, in percent; the change relative to 
 | Qwen3-VL-8B | TCD | 61.75 (+1.56) | 39.53 (+1.01) | 12.56 (+2.08) |
 | Qwen3-VL-8B | C-TCD | 64.72 (+4.53) | 42.93 (+4.41) | 18.47 (+8.00) |
 
+The Base rows are point estimates, so they differ slightly from the bootstrap means in the main table (for example, Qwen3-VL-2B BaAcc 62.88 here and 62.96 there).
+
 ### Failure composition
 
-Share of the 1,776 question pairs per outcome. Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them. The remaining share is the correctly answered pairs (QuadAcc, point estimate). `scripts/run_eval.sh` writes these shares per run to `failure_composition.csv`.
+Point estimates on the 1,776 question pairs, in percent: the share of pairs per outcome. Success: all four answers are correct (QuadAcc). Positive omission: q+ is rejected on v+. Positive swap: q− is accepted on v+. Negative hallucination: q+ or q− is accepted on v−. ME violation: q+ and q− are both accepted on the same video. A failed pair that shows several of these modes is split equally among them, so each row sums to 100 (up to rounding). `scripts/run_eval.sh` writes these shares per run to `failure_composition.csv`.
+
+| Model | Success | Positive omission | Positive swap | Negative hallucination | ME violation |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| InternVL3.5-2B | 7.09 | 44.32 | 11.76 | 26.58 | 10.25 |
+| InternVL3.5-8B | 11.20 | 32.28 | 11.60 | 34.71 | 10.21 |
+| PLLaVA-7B | 3.89 | 61.85 | 7.13 | 22.56 | 4.57 |
+| PLLaVA-13B | 6.08 | 42.72 | 11.30 | 31.02 | 8.88 |
+| Qwen3-VL-2B | 7.55 | 34.70 | 12.59 | 34.86 | 10.29 |
+| Qwen3-VL-8B | 10.47 | 64.94 | 3.15 | 19.74 | 1.70 |
+| VideoLLaMA3-2B | 6.48 | 22.52 | 18.02 | 34.56 | 18.42 |
+| VideoLLaMA3-7B | 6.59 | 17.28 | 16.37 | 43.15 | 16.62 |
+| VideoChatGPT-7B | 4.11 | 19.95 | 20.41 | 33.33 | 22.21 |
+| Phi-4-Multi-14B | 2.87 | 21.37 | 18.99 | 39.92 | 16.84 |
+| Gemini-2.5-flash-lite | 18.02 | 31.82 | 3.68 | 45.43 | 1.05 |
+| Gemini-2.5-flash | 20.61 | 29.99 | 4.88 | 41.25 | 3.27 |
+| GPT-5-nano | 12.44 | 62.67 | 2.21 | 21.78 | 0.90 |
+| GPT-5-mini | 26.07 | 32.55 | 3.50 | 36.47 | 1.41 |
 
 To compute the metrics yourself, run `bash scripts/run_eval.sh path/to/CCTVBench_data --out path/to/eval_out` on the released predictions. It prints point estimates and writes them per run to `metrics.csv`; see [docs/3_EVAL.md](docs/3_EVAL.md).
 

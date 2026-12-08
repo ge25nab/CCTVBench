@@ -24,8 +24,9 @@ Options:
 - `--runs RUN [RUN ...]`: evaluate only these runs (file stems in `--pred-dir`). Default: every `.jsonl` file.
 - `--per-category`: add a per-category breakdown to the report.
 - `--all-pairs`: score every answered question instead of only the complete question pairs.
+- `--comparison`: add the cross-model comparison tables to the report also when only one run is evaluated (with two or more runs they are always added).
 
-Run names are the file stems in `predictions/`. The tables use display names:
+Run names are the file stems in `predictions/`. The README tables use display names:
 
 | Run name | Display name |
 | --- | --- |
@@ -37,18 +38,18 @@ Run names are the file stems in `predictions/`. The tables use display names:
 | `gpt-5-nano` | GPT-5-nano |
 | `gpt-5-mini` | GPT-5-mini |
 
-The evaluator prints one line per run (Pairs, Invalid, BaAcc, MCCS, QuadAcc, VS, QS, GVRS, SVE) and writes `metrics.csv`, `metrics.json`, `failure_composition.csv` and `unified_eval_report.md` to `--out`. `metrics.csv` uses the paper's metrics. The report keeps the older names of the evaluator: Balanced Accuracy = BaAcc, Score_cls = MCCS (as a fraction), Flip Acc (q⁺) = Contr@q+, 1-vs-1 OK (v⁺) = Contr@v+, All-No (v⁻) = Reject@v-, Quad Acc = QuadAcc, and VS, QS and SVE as fractions. Reject@q-, VideoCons, QuestionCons and GVRS are only in `metrics.csv` and `metrics.json`; Hall@q⁺, Hall@q⁻, Omiss@q⁺ and ME-Viol are per-answer error rates that the paper does not report.
+The evaluator prints one line per run (Pairs, Invalid, BaAcc, MCCS, QuadAcc, VS, QS, GVRS, SVE) and writes `metrics.csv`, `metrics.json`, `failure_composition.csv` and `unified_eval_report.md` to `--out`. `metrics.csv` uses the paper's metrics. The report keeps the older names of the evaluator: Balanced Accuracy = BaAcc, Score_cls = MCCS (as a fraction), Flip Acc (q⁺) = Contr@q+, 1-vs-1 OK (v⁺) = Contr@v+, All-No (v⁻) = Reject@v-, Quad Acc = QuadAcc, and VS, QS and SVE as fractions. Reject@q-, VideoCons and QuestionCons are only in `metrics.csv` and `metrics.json`; GVRS is also in the report's behavior diagnostics table (as a fraction); Hall@q⁺, Hall@q⁻, Omiss@q⁺ and ME-Viol are per-answer error rates that the paper does not report.
 
 How a prediction file is scored:
 
-- A question pair counts only when all four of its predictions are present. Missing pairs are reported on stderr with their number, so a file with missing or extra questions does not silently change the scores. Predictions with a `qa_id` that is not in `questions.jsonl` are ignored and reported.
+- A question pair counts only when all four of its predictions are present. Missing pairs are reported on stderr with their number, so a file with missing or extra questions does not silently change the scores. Predictions with a `qa_id` that is not in `questions.jsonl` are ignored and reported. If a `qa_id` appears on several lines (for example after a resumed run), the last line wins; the number of repeated lines is reported on stderr.
 - Each answer is mapped to Yes or No. Answers that contain neither word (for example an empty string) are invalid; their number is in the Invalid column. An invalid answer is not scored, so the question pair that contains it drops out of QuadAcc, and the incomplete video or question pair drops out of the consistency metrics. The evaluator prints a warning with these numbers on stderr. The released predictions contain no invalid answers.
 - `python -m inference.inference` never writes an invalid answer for the open-source models: their output is mapped to Yes or No when it is saved, and an output that contains neither word is saved as No. Only the API models and your own prediction files can contain invalid answers.
-- The printed values are point estimates. The main table in the [README](../README.md) holds the published means over 2,000 scene-level bootstrap resamples. On the released predictions they differ from the point estimates by at most 0.30 points for BaAcc, MCCS and QuadAcc, and by at most 0.61 points for the six consistency columns (Contr@q+ to QuestionCons). The sensitivity and contrastive decoding tables are point estimates and match exactly.
+- The printed values are point estimates. The main table in the [README](../README.md) holds the published means over 2,000 scene-level bootstrap resamples; the bootstrap code is not part of this release. On the released predictions they differ from the point estimates by at most 0.30 points for BaAcc, MCCS and QuadAcc, and by at most 0.61 points for the six consistency columns (Contr@q+ to QuestionCons). The sensitivity, contrastive decoding and failure composition tables are point estimates and match exactly.
 
 ## 2. Run a model
 
-The inference script reads `questions.jsonl`, finds the videos at `<video-root>/<scene_id>/<video>.mp4` (option `--video-pattern`) and writes one `{"qa_id": ..., "model_answer": ...}` per line. An existing output file is resumed: questions that already have an answer are skipped. Pass the output to the evaluator as `<pred-dir>/<run>.jsonl`.
+The inference script reads `questions.jsonl`, finds the videos at `<video-root>/<scene_id>/<video>.mp4` (option `--video-pattern`) and writes one `{"qa_id": ..., "model_answer": ...}` per line. An existing output file is resumed: questions that already have an answer are skipped. Pass the output to the evaluator as `<pred-dir>/<run>.jsonl`. For the open-source models the script first checks that every video the remaining questions need (for C-TCD also the other video of the scene) exists, and stops with the number and the first paths of the missing videos before any model is loaded.
 
 ### Open-source models
 
