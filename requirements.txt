@@ -3,6 +3,7 @@
 tqdm>=4.66
 pillow>=10.3
 huggingface_hub>=0.34    # provides the `hf` command used to download the dataset
+# datasets               # optional, for load_dataset (see the dataset card)
 
 # Inference (python -m inference.inference) needs a per-model environment, see envs/README.md.
 # The packages below are GPU/model specific and are NOT installed by default.
@@ -15,4 +16,4 @@ huggingface_hub>=0.34    # provides the `hf` command used to download the datase
 # flash-attn               # optional, speeds up Phi-4-multimodal (falls back to eager attention)
 # opencv-python            # Phi-4-multimodal
 # openai                   # gpt-5-mini, gpt-5-nano (key from the environment variable OPENAI_API_KEY)
-# google-generativeai      # gemini-2.5-flash(-lite) (key from the environment variable GEMINI_API_KEY)
+# google-generativeai      # gemini-2.5-flash(-lite), legacy Gemini SDK (key from the environment variable GEMINI_API_KEY)
