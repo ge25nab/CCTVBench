@@ -232,16 +232,23 @@ def load_samples(questions_path: str, pred_path: str,
     With common_pairs=True only pairs whose four questions all have a prediction
     are kept, so every run is scored on the same pairs; with common_pairs=False
     every answered question is used. Missing pairs are reported on stderr either
-    way. Predictions whose qa_id is not in the question file are ignored.
+    way. Predictions whose qa_id is not in the question file are ignored. When a
+    qa_id appears on several lines, the last line is used (reported on stderr).
 
     Returns (samples, info) where info holds n_pairs_total, n_pairs_missing and
     n_unknown_predictions.
     """
     questions = read_jsonl(questions_path)
     preds = {}
+    n_duplicates = 0
     for item in read_jsonl(pred_path):
         # A later entry with the same qa_id replaces an earlier one
+        if item['qa_id'] in preds:
+            n_duplicates += 1
         preds[item['qa_id']] = item.get('model_answer', '')
+    if n_duplicates:
+        print(f"Warning: {n_duplicates} predictions in {pred_path} repeat a qa_id of an earlier line; "
+              f"the last line of each qa_id is used", file=sys.stderr)
 
     known_ids = {q['qa_id'] for q in questions}
     unknown = [qa_id for qa_id in preds if qa_id not in known_ids]
