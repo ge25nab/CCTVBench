@@ -16,6 +16,8 @@ h3{font-size:1.15rem;margin:1.75rem 0 .4rem;text-align:center}
 video{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px}
 .caption{font-size:.92rem;color:#555;text-align:center;margin:.6rem 0 0}
 img{display:block;max-width:100%;height:auto;margin:1rem auto}
+img.fig-small{max-width:65%}
+@media(max-width:600px){img.fig-small{max-width:100%}}
 .abstract{font-size:1.05rem;text-align:justify}
 .note{font-size:.92rem;color:#555;text-align:center;max-width:46rem;margin-left:auto;margin-right:auto}
 .tablewrap{overflow-x:auto;margin:.75rem 0}
