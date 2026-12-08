@@ -132,6 +132,24 @@ def contrastive_video_file(row: dict, pattern: str) -> str:
     return pattern.format(scene_id=row["scene_id"], video=other)
 
 
+def missing_videos(rows, args) -> list:
+    """Videos below --video-root that the questions still to run need but that do not exist.
+
+    Includes the paired video of the same scene for C-TCD models.
+    """
+    base_model, _ = _extract_cd_alpha_from_model_name(args.model_name)
+    done = read_done_ids(args.out)
+    root = Path(args.video_root)
+    needed = set()
+    for row in rows:
+        if row["qa_id"] in done:
+            continue
+        needed.add(video_file(row, args.video_pattern))
+        if base_model in CTCD_MODELS:
+            needed.add(contrastive_video_file(row, args.video_pattern))
+    return sorted(str(root / rel) for rel in needed if not (root / rel).is_file())
+
+
 def read_questions(path):
     rows = []
     with open(path, "r", encoding="utf-8") as f:
@@ -624,6 +642,13 @@ def main(argv=None):
     if api_type:
         run_api(args, rows, api_type)
     else:
+        # Check the videos before any model code is imported or weights are loaded.
+        missing = missing_videos(rows, args)
+        if missing:
+            listed = "\n  ".join(missing[:5])
+            raise SystemExit(f"Error: {len(missing)} videos needed for these questions are missing "
+                             f"below --video-root {args.video_root} (pattern {args.video_pattern}), "
+                             f"for example:\n  {listed}")
         from transformers import set_seed
         set_seed(args.seed)
         run_local(args, rows)
