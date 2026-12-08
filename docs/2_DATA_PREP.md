@@ -54,7 +54,7 @@ CCTVBench_data/
 
 ## 2. Download the source datasets
 
-Download each dataset from its official page and accept its terms. Some datasets ask for a request form.
+Download each dataset from its official page and accept its terms.
 
 | Dataset | Official page | Scenes | `--source-root` | Expected file below the root (`source_file` in `scenes.jsonl`) |
 | --- | --- | ---: | --- | --- |
@@ -63,11 +63,22 @@ Download each dataset from its official page and accept its terms. Some datasets
 | DADA-2000 | [JWFangit/LOTVS-DADA](https://github.com/JWFangit/LOTVS-DADA) | 40 | `DADA-2000=path/to/DADA-2000` | `videos/images_<category>_<clip>.avi` (from the `videos` archive of the release) |
 | SUTD-TrafficQA | [SUTD-TrafficQA](https://sutdcv.github.io/SUTD-TrafficQA/) | 41 | `SUTD-TrafficQA=path/to/SUTD-TrafficQA` | `compressed_videos/<video>.mp4` (`b_*.mp4`, `y_*.mp4`) |
 
+Only the accident videos are used, so you need only part of each release:
+
+| Dataset | What to download | Access | Download size |
+| --- | --- | --- | ---: |
+| CCD | `videos/Crash-1500/` (the 1,500 accident clips; `Normal/` is not needed) from the Google Drive folder linked on the page | direct download | 0.8 GB |
+| DAD | `videos/` with `training/` and `testing/`; only `*/positive/` is used | request form with a signed agreement (the "Download" link on the page) | 2.7 GB (1.0 GB for `*/positive/`) |
+| DADA-2000 | the `videos` archive (`videos.zip`) from the Google Drive or Baidu link in the README | direct download | 6.1 GB zipped, 6.6 GB extracted |
+| SUTD-TrafficQA | `raw_videos.zip`, which contains `compressed_videos/` | request form and terms and conditions on the page | 12.8 GB |
+
+The 305 clips that CCTVBench uses take 0.47 GB in total.
+
 Each file is first looked up at `<root>/<source_file>`. If the archive was extracted with extra directory levels, the file is searched for below the root; a file with the same name and another video extension (for example a converted `.mp4`) is accepted too. The lookup always keeps the parent folder and the file name, so a clip from another folder (for example CCD `Normal/`) is never taken.
 
 ## 3. Rebuild the video pairs
 
-`ffmpeg` and `ffprobe` must be on the `PATH` ([1_INSTALL.md](1_INSTALL.md)).
+`ffmpeg` and `ffprobe` must be on the `PATH` ([1_INSTALL.md](1_INSTALL.md)); the script was tested with ffmpeg 4.2.
 
 ```bash
 python tools/prepare_videos.py \
@@ -84,6 +95,8 @@ Output: `path/to/videos/<scene_id>/positive.mp4` and `path/to/videos/<scene_id>/
 
 Options: `--scene-ids ID [ID ...]` rebuilds only some scenes, `--jobs N` sets the number of scenes processed in parallel (default 4), `--overwrite` rewrites existing videos.
 
+The script prints one line per finished scene (`[n/total] <scene_id> written|present|failed`) and a summary at the end. A full rebuild takes about 2 CPU-hours (about 8 minutes on 16 cores with the default `--jobs 4`, since each ffmpeg process uses several threads) and writes about 1.3 GB.
+
 If you have only some of the source datasets, leave out the other `--source-root` options. The script rebuilds every scene it can, then lists the skipped scenes per dataset with the file it looked for, and exits with code 2. Scenes whose source file or generated segment cannot be found are listed the same way. The evaluation is not affected: it only reads prediction files.
 
 ### How the videos are rebuilt
@@ -95,7 +108,16 @@ For every scene, `scenes.jsonl` holds the frame ranges:
 
 Both videos are scaled to `out_size`, written at `out_fps` and encoded with libx264.
 
-The released segments contain only generated frames. The first frames that Cosmos-Predict2 outputs are its conditioning frames, which reconstruct source pixels; in a few slow scenes the first generated frames are also still very close to the source. These frames (`withheld_frames`, 0 to 20 per scene) are not released and are replaced by copies of the first released frame. The rebuilt videos therefore match the evaluated videos in frame count, size and frame rate, with a mean PSNR above 35 dB per video, but they are not bit-identical to them.
+The released segments contain only generated frames. The first frames that Cosmos-Predict2 outputs are its conditioning frames, which reconstruct source pixels; in a few slow scenes the first generated frames are also still very close to the source. These frames (`withheld_frames`, 0 to 20 per scene) are not released and are replaced by copies of the first released frame.
+
+How close the rebuilt videos are to the evaluated ones:
+
+- They match in frame count, size and frame rate.
+- Both videos are re-encoded, so neither is bit-identical. The mean luma PSNR per video against the evaluated video is at least 38.5 dB for v+ and at least 40.7 dB for v−.
+- In v−, the withheld frames are not reproduced. Frame by frame they can differ strongly from the evaluated video (luma PSNR down to about 8 dB); 182 of the 305 v− videos have at least one such frame below 30 dB.
+- The DAD source videos are full-range (`yuvj420p`), as are the evaluated DAD videos. The rebuilt videos are written as limited-range `yuv420p`; their frames decode to the same image within about 41 dB.
+
+A model run on the rebuilt videos can therefore give slightly different answers from the released predictions.
 
 ## 4. License
 
