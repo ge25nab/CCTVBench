@@ -47,7 +47,7 @@ import re
 import subprocess
 import sys
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from fractions import Fraction
 from pathlib import Path
 
@@ -365,12 +365,16 @@ def main(argv=None):
 
     args.out.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max(1, args.jobs)) as pool:
-        for row, status, err in pool.map(run, todo):
+        futures = [pool.submit(run, item) for item in todo]
+        for n, future in enumerate(as_completed(futures), 1):
+            row, status, err = future.result()
             if err:
                 failed.append((row["source_dataset"], row["scene_id"], err))
                 print(f"FAILED {row['scene_id']}: {err}", file=sys.stderr)
             else:
                 counts[status] += 1
+            label = "failed" if err else {"written": "written", "exists": "present"}[status]
+            print(f"[{n}/{len(todo)}] {row['scene_id']} {label}", flush=True)
 
     print(f"scenes: {len(rows)}, written: {counts['written']}, already present: {counts['exists']}, "
           f"missing: {len(missing)}, failed: {len(failed)}")
