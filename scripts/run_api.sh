@@ -5,12 +5,15 @@
 # The key is read from the environment, never from a file: export OPENAI_API_KEY
 # in your shell for gpt-5-*, and GEMINI_API_KEY for gemini-*.
 # DRY_RUN=1 prints the python command instead of running it (keys are still checked).
+# Set PYTHON to choose the interpreter (default: python3). Relative paths are resolved
+# from the current directory.
 set -euo pipefail
 if [ $# -lt 4 ]; then
-    sed -n 2,7p "$0" >&2
+    sed -n 2,9p "$0" >&2
     exit 2
 fi
-MODEL="$1"; QUESTIONS="$2"; VIDEO_ROOT="$3"; OUT="$4"
+abspath() { case "$1" in /*) printf '%s\n' "$1" ;; *) printf '%s\n' "$PWD/$1" ;; esac; }
+MODEL="$1"; QUESTIONS="$(abspath "$2")"; VIDEO_ROOT="$(abspath "$3")"; OUT="$(abspath "$4")"
 shift 4
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -33,8 +36,8 @@ TEMPERATURE=0.0
 THINKING_BUDGET=8192
 
 cd "$REPO"
-RUN=(python3)
-[ "${DRY_RUN:-0}" = "1" ] && RUN=(echo python3)
+RUN=("${PYTHON:-python3}")
+[ "${DRY_RUN:-0}" = "1" ] && RUN=(echo "${PYTHON:-python3}")
 "${RUN[@]}" -m inference.inference \
     --model "$MODEL" --questions "$QUESTIONS" --video-root "$VIDEO_ROOT" --out "$OUT" \
     --resolution $RESOLUTION --max_num_frames $MAX_NUM_FRAMES --target_fps $TARGET_FPS \
