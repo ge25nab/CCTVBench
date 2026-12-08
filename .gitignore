@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 build/
 dist/
-# upstream PLLaVA code, copied in by the user (see envs/README.md)
+# upstream PLLaVA code, cloned by the user (see docs/1_INSTALL.md)
 inference/models/pllava/
 # secrets and local outputs (videos, predictions, evaluation results)
 .env

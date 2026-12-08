@@ -125,7 +125,7 @@ def make_tcd_negative_pixel_values(
 
     shuffle_block = int(shuffle_block) if shuffle_block is not None else 0
     if shuffle_block and shuffle_block > 0 and T >= shuffle_block:
-        # NOTE: Block shuffle is an extension (not described in the quoted TCD paragraph).
+        # NOTE: Block shuffle is an extension (not part of TCD as described in the EventHallusion paper).
         g = torch.Generator(device=x.device)
         g.manual_seed(int(seed))
         num_blocks = (T + shuffle_block - 1) // shuffle_block
@@ -171,7 +171,7 @@ def get_cd_logits(
     """
     Unified contrastive logits: z = (1+alpha)*z_ori - alpha*z_con
 
-    Adaptive plausibility constraint (per quoted VCD paragraph):
+    Adaptive plausibility constraint (VCD paper):
       V_head = { y : z_ori[y] >= beta * max(z_ori) }
       z_tilde[y] = z[y] if y in V_head else -inf
 

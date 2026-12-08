@@ -74,7 +74,7 @@ def _compute_vcd_logits(
 
     diffs = (1.0 + cd_alpha) * next_token_logits - cd_alpha * next_token_logits_cd
 
-    # Adaptive plausibility constraint (per quoted VCD paragraph):
+    # Adaptive plausibility constraint (VCD paper):
     #   V_head = { y : z_ori[y] >= beta * max(z_ori) }
     #   z_tilde[y] = z[y] if y in V_head else -inf
     if cd_beta is None or float(cd_beta) <= 0:
